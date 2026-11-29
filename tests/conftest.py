@@ -17,6 +17,7 @@ from sealcheck.models import Actor, BatchState
 FIXED_NOW = datetime(2026, 11, 29, 12, 0, tzinfo=UTC)
 ASSISTANT = Actor.user("assistant.demo")
 SUPERVISOR = Actor.user("supervisor.demo")
+ADMISSIONS = Actor.user("admissions.demo")
 RULES = Actor.rules("rules-v1")
 
 
@@ -43,7 +44,7 @@ def ledger(conn: sqlite3.Connection, audit: AuditTrail) -> ItemLedger:
 
 @pytest.fixture
 def batches(conn: sqlite3.Connection, audit: AuditTrail) -> BatchStore:
-    return BatchStore(conn, audit)
+    return BatchStore(conn, audit, clock=fixed_clock)
 
 
 def insert_batch(

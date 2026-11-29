@@ -150,3 +150,32 @@ class Correction:
     original_value: str
     corrected_value: str
     ts: datetime
+
+
+@dataclass(frozen=True)
+class ExpectedEntry:
+    """One recipient on an expected list (I1, §7.4). `seq` is None on a sequence-less list."""
+
+    seq: int | None
+    applicant_ref: str
+    name: str
+    street: str
+    city: str
+    state: str
+    zip5: str
+
+
+@dataclass(frozen=True)
+class Batch:
+    """A batch's registration fields (FR-01, FR-02). Order-check fields arrive with C6."""
+
+    batch_id: str
+    list_version: int | None
+    release_ts: datetime | None
+    expected_count: int
+    has_list: bool
+    has_sequence: bool
+    is_synthetic: bool
+    state: BatchState
+    verified: bool
+    unverified_reason: str | None

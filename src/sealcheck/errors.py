@@ -14,7 +14,14 @@ class IllegalTransitionError(SealCheckError):
 
 
 class IntakeError(SealCheckError):
-    """A recipient list was rejected at Batch Intake (C1, I1)."""
+    """A recipient list was rejected at Batch Intake (C1, I1).
+
+    `problems` lists every reason, so the sender can fix the file in one pass.
+    """
+
+    def __init__(self, problems: list[str]) -> None:
+        self.problems = tuple(problems)
+        super().__init__("; ".join(problems))
 
 
 class EngineError(SealCheckError):
