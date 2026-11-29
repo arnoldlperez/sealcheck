@@ -15,11 +15,13 @@ htmlcov/
 # Secrets: never commit. Copy .env.example to .env.
 .env
 
-# Runtime data (generated or created by a run; reproducible from the generator)
+# Runtime data (created by a run). NOT ignored, and committed on purpose:
+#   data/evalset/    frozen synthetic image set + ground truth (demo and evaluation inputs)
+#   data/responses/  recorded vision-model responses, so tests, the demo and the
+#                    evaluation replay without an API key
 var/
 *.sqlite3
-data/generated/
-eval/cache/
+data/scratch/
 
 # OS / editor
 .DS_Store

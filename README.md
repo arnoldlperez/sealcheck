@@ -20,12 +20,13 @@ SealCheck reads the address block of each letter as it goes into its envelope. I
 - **Crops only.** The capture step keeps only the address-block crop. Full frames and letter body text are never stored or transmitted (NFR-26).
 - **Vision model.** The optional LLM engine sends address-block crops to the Gemini API. On Google's free tier, inputs may be used to improve Google's products. That is acceptable for synthetic data only. A real deployment would need a paid tier with no-training terms, or a locally hosted model.
 - **Secrets.** The API key lives in a git-ignored `.env`. Only `.env.example` is committed.
+- **No key needed to run.** The frozen image set ([data/evalset/](data/)) and the recorded model responses ([data/responses/](data/)) are committed. Tests, the demo and the evaluation replay from them offline. A capture with no recorded response and no key becomes an exception for a person to resolve. It is never validated silently.
 
 ## Prerequisites
 
 - Python 3.13 and [uv](https://docs.astral.sh/uv/)
 - Tesseract OCR 5.x on `PATH`, or set `TESSERACT_CMD` in `.env`. On Windows: `winget install UB-Mannheim.TesseractOCR`. On Debian or Ubuntu: `apt install tesseract-ocr`.
-- Optional: a Gemini API key from Google AI Studio, for the vision-LLM engine and the evaluation
+- Optional: a Gemini API key from Google AI Studio. You need one only to call the model live on new images. Tests, the demo and the evaluation run without one, from recorded responses.
 
 ## Setup and configuration
 
@@ -33,7 +34,7 @@ SealCheck reads the address block of each letter as it goes into its envelope. I
 git clone https://github.com/arnoldlperez/sealcheck.git
 cd sealcheck
 uv sync
-cp .env.example .env   # then fill in GEMINI_API_KEY if you want the LLM engine
+cp .env.example .env   # optional: add GEMINI_API_KEY only for live model calls
 ```
 
 All settings are listed and explained in [.env.example](.env.example).
@@ -56,7 +57,7 @@ uv run mypy src          # type check
 
 ## Evaluation
 
-*TBD:* how to reproduce the NFR-18 comparison (OCR only, LLM only, and OCR with LLM fallback) and the NFR-27 wrong-recipient count.
+*TBD:* commands to reproduce the NFR-18 comparison (OCR only, LLM only, and OCR with LLM fallback) and the NFR-27 wrong-recipient count. By default the evaluation replays the recorded responses, so it reproduces the report's numbers exactly with no key. With a key, `--live` fetches and records any missing responses.
 
 ## AI-assisted development record
 
