@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Secrets: never commit. Copy .env.example to .env.
+.env
+
+# Runtime data (generated or created by a run; reproducible from the generator)
+var/
+*.sqlite3
+data/generated/
+eval/cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
