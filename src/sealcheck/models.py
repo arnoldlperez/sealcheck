@@ -6,7 +6,46 @@ service refuse any change not listed here.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
+
+
+class ActorKind(StrEnum):
+    """Who made a change (NFR-20): a named person, or the rule set that made it automatically."""
+
+    USER = "user"
+    RULES = "rules"
+
+
+@dataclass(frozen=True)
+class Actor:
+    """The actor recorded on every audit event. `name` is a user name or a rules version."""
+
+    kind: ActorKind
+    name: str
+
+    def __post_init__(self) -> None:
+        if not self.name.strip():
+            raise ValueError("an actor needs a non-empty name or rules version")
+
+    @classmethod
+    def user(cls, name: str) -> Actor:
+        """A named person (assistant, supervisor, or Admissions staff)."""
+        return cls(ActorKind.USER, name)
+
+    @classmethod
+    def rules(cls, version: str) -> Actor:
+        """The rule set that made an automatic item transition (deviation D1)."""
+        return cls(ActorKind.RULES, version)
+
+    @property
+    def is_human(self) -> bool:
+        """True when a named person, not the rule set, made the change."""
+        return self.kind is ActorKind.USER
+
+    def __str__(self) -> str:
+        return f"{self.kind}:{self.name}"
 
 
 class EngineConfig(StrEnum):
@@ -75,3 +114,39 @@ BATCH_TRANSITIONS: dict[BatchState, frozenset[BatchState]] = {
     BatchState.DISPATCHED: frozenset(),
     BatchState.DISPATCHED_WITH_OVERRIDE: frozenset({BatchState.DISPATCHED_WITH_OVERRIDE}),
 }
+
+
+@dataclass(frozen=True)
+class AuditEvent:
+    """One append-only audit record (C10, §7.4)."""
+
+    event_id: int
+    object_ref: str
+    from_state: str | None
+    to_state: str
+    actor: Actor
+    ts: datetime
+
+
+@dataclass(frozen=True)
+class Item:
+    """An item's current ledger row (C5, §7.4). Exactly one status at a time (NFR-08)."""
+
+    item_id: int
+    capture_id: int
+    status: ItemStatus
+    matched_entry: str | None
+    failed_rule: ExceptionType | None
+    decided_by: Actor
+
+
+@dataclass(frozen=True)
+class Correction:
+    """A human correction to one extracted field (NFR-09). Never overwritten."""
+
+    item_id: int
+    user: str
+    field: str
+    original_value: str
+    corrected_value: str
+    ts: datetime

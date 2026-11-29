@@ -1,6 +1,14 @@
 """The transition tables match Figures 3 and 4 of the report."""
 
-from sealcheck.models import BATCH_TRANSITIONS, ITEM_TRANSITIONS, BatchState, ItemStatus
+import pytest
+
+from sealcheck.models import (
+    BATCH_TRANSITIONS,
+    ITEM_TRANSITIONS,
+    Actor,
+    BatchState,
+    ItemStatus,
+)
 
 
 def test_every_state_has_a_transition_entry() -> None:
@@ -20,3 +28,8 @@ def test_validated_item_can_only_be_superseded() -> None:
 
 def test_held_batch_cannot_dispatch_without_override() -> None:
     assert BatchState.DISPATCHED not in BATCH_TRANSITIONS[BatchState.HELD]
+
+
+def test_actor_needs_a_name() -> None:
+    with pytest.raises(ValueError, match="non-empty"):
+        Actor.user("  ")
