@@ -1,7 +1,7 @@
 [project]
 name = "sealcheck"
 version = "0.1.0"
-description = "Station-side verification for outbound admissions decision letters (CEN 4010 Final Project prototype)"
+description = "Station-side verification for outbound admissions letters (CEN 4010 Final Project prototype)"
 readme = "README.md"
 authors = [{ name = "Arnold Perez" }]
 requires-python = ">=3.13"

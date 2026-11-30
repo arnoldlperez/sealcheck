@@ -1,6 +1,6 @@
 # SealCheck
 
-Station-side verification for outbound admissions decision letters. A CEN 4010 (Principles of Software Engineering, FAU) Final Project prototype.
+Station-side verification for outbound admissions letters. A CEN 4010 (Principles of Software Engineering, FAU) Final Project prototype.
 
 > **Status:** in development (Nov 29 – Dec 6, 2026). Sections marked *TBD* are filled in as each build step lands.
 
