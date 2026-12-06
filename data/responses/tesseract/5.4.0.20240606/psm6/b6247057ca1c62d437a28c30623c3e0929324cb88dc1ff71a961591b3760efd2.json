@@ -1,0 +1,29 @@
+{
+ "elapsed_s": 0.101,
+ "lines": [
+  {
+   "conf": [
+    92.0,
+    95.0
+   ],
+   "text": "Wen Haddad"
+  },
+  {
+   "conf": [
+    94.0,
+    96.0,
+    96.0
+   ],
+   "text": "9436 Harbor Rd"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    95.0,
+    0.0
+   ],
+   "text": "Fort Myers, FL BEEoT"
+  }
+ ]
+}

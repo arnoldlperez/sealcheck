@@ -8,8 +8,9 @@ trail with the rules version as the actor.
 
 from __future__ import annotations
 
+import itertools
 import sqlite3
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from sealcheck.adapters.audit import AuditTrail
@@ -87,9 +88,15 @@ class Station:
         assert cur.lastrowid is not None  # noqa: S101 - sqlite always sets it after INSERT
         return cur.lastrowid
 
-    def submit(self, batch_id: str, capture_no: int, candidates: Sequence[Candidate]) -> list[str]:
-        """Validate a capture's candidates in engine order (OCR first) and record the outcome."""
-        if not candidates:
+    def submit(self, batch_id: str, capture_no: int, candidates: Iterable[Candidate]) -> list[str]:
+        """Validate a capture's candidates in engine order and record the outcome.
+
+        `candidates` is consumed lazily and only until one passes, so in the OCR-first
+        configuration the vision LLM is read only when the OCR candidate is rejected.
+        """
+        pending = iter(candidates)
+        first = next(pending, None)
+        if first is None:
             raise StationError("submit needs at least one candidate")
         before = self.order_state(batch_id)
         capture_id = self._capture_id(batch_id, capture_no)
@@ -97,14 +104,14 @@ class Station:
         entries = self._batches.expected_entries(batch_id)
         accounted = self.accounted_refs(batch_id)
         verdict = None
-        for candidate in candidates:
+        for candidate in itertools.chain([first], pending):
             verdict = validate(
                 candidate, entries, accounted, self._config.approved_engines, traceable=True
             )
             self._store_candidate(capture_id, candidate, verdict.failed)
             if verdict.is_valid:
                 break
-        assert verdict is not None  # noqa: S101 - candidates is non-empty
+        assert verdict is not None  # noqa: S101 - there was a first candidate
         if verdict.is_valid and verdict.entry is not None:
             self._ledger.transition(
                 item_id,

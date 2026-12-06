@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.105,
+ "lines": [
+  {
+   "conf": [
+    91.0,
+    96.0
+   ],
+   "text": "5en Romero"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    95.0
+   ],
+   "text": "8906 Sunset Pl"
+  },
+  {
+   "conf": [
+    87.0,
+    96.0,
+    89.0
+   ],
+   "text": "Tallahassee, FL 32301"
+  }
+ ]
+}

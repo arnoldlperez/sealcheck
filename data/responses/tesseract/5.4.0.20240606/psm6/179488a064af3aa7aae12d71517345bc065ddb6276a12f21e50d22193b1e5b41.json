@@ -1,0 +1,27 @@
+{
+ "elapsed_s": 0.107,
+ "lines": [
+  {
+   "conf": [
+    95.0,
+    95.0
+   ],
+   "text": "Chen Brennan"
+  },
+  {
+   "conf": [
+    91.0,
+    91.0
+   ],
+   "text": "4841 Ceda"
+  },
+  {
+   "conf": [
+    96.0,
+    94.0,
+    69.0
+   ],
+   "text": "Miami, FL 3"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.11,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    90.0
+   ],
+   "text": "Chen Ibarra"
+  },
+  {
+   "conf": [
+    96.0,
+    94.0,
+    94.0
+   ],
+   "text": "3196 Magnolia Way"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    96.0
+   ],
+   "text": "Naples, FL 34102"
+  }
+ ]
+}

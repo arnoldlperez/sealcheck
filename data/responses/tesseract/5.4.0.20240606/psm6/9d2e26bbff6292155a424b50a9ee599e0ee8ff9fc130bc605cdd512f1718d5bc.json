@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.112,
+ "lines": [
+  {
+   "conf": [
+    79.0,
+    92.0
+   ],
+   "text": "yimena Tanaka"
+  },
+  {
+   "conf": [
+    24.0,
+    88.0,
+    48.0
+   ],
+   "text": "6188 Harbor RA"
+  },
+  {
+   "conf": [
+    83.0,
+    95.0,
+    86.0
+   ],
+   "text": "ortando, FL 32801"
+  }
+ ]
+}

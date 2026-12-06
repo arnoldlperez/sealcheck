@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.111,
+ "lines": [
+  {
+   "conf": [
+    93.0,
+    92.0
+   ],
+   "text": "Gus Pate|"
+  },
+  {
+   "conf": [
+    95.0,
+    92.0,
+    96.0
+   ],
+   "text": "3627 Magnolia Way"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    71.0
+   ],
+   "text": "Orlando, FL 32801"
+  }
+ ]
+}

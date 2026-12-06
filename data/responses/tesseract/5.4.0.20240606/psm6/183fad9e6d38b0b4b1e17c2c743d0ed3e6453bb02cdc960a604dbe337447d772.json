@@ -1,0 +1,29 @@
+{
+ "elapsed_s": 0.119,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    96.0
+   ],
+   "text": "Eli Castillo"
+  },
+  {
+   "conf": [
+    95.0,
+    96.0,
+    96.0
+   ],
+   "text": "7228 Lake Ter"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    95.0,
+    95.0
+   ],
+   "text": "Fort Myers, FL 3390"
+  }
+ ]
+}

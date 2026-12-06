@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.111,
+ "lines": [
+  {
+   "conf": [
+    91.0,
+    91.0
+   ],
+   "text": "Rosa Abebe"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    95.0
+   ],
+   "text": "3407 Cedar Ct"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    96.0
+   ],
+   "text": "Tallahassee, FL 32301"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.1,
+ "lines": [
+  {
+   "conf": [
+    93.0,
+    94.0
+   ],
+   "text": "Luis Tanaka"
+  },
+  {
+   "conf": [
+    96.0,
+    93.0,
+    96.0
+   ],
+   "text": "8700 Magnolia Way"
+  },
+  {
+   "conf": [
+    91.0,
+    91.0,
+    74.0
+   ],
+   "text": "Miami, FL 33139"
+  }
+ ]
+}

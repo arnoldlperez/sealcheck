@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.106,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    95.0
+   ],
+   "text": "Ximena Tanaka"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    96.0
+   ],
+   "text": "6188 Harbor Rd"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    95.0
+   ],
+   "text": "Orlando, FL 32801"
+  }
+ ]
+}

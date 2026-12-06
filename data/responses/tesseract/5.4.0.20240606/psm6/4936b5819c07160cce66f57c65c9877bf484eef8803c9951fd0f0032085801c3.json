@@ -1,0 +1,27 @@
+{
+ "elapsed_s": 0.116,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    96.0
+   ],
+   "text": "Hana Tanaka"
+  },
+  {
+   "conf": [
+    0.0,
+    0.0
+   ],
+   "text": "1401 MainSt"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    96.0
+   ],
+   "text": "Orlando, FL 32801"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.108,
+ "lines": [
+  {
+   "conf": [
+    87.0,
+    54.0
+   ],
+   "text": "yusuf Kowalsk\\"
+  },
+  {
+   "conf": [
+    77.0,
+    77.0,
+    69.0
+   ],
+   "text": "7712 Lake Tet"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    95.0
+   ],
+   "text": "Lakeland, FL 33801"
+  }
+ ]
+}

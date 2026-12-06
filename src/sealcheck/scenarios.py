@@ -8,19 +8,23 @@ ground truth, and the evaluation plugs in recorded OCR and vision-LLM readings i
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from sealcheck.adapters.audit import AuditTrail
 from sealcheck.adapters.batches import BatchStore
 from sealcheck.adapters.db import Clock, connect, utc_now
+from sealcheck.adapters.engines import RecordedReader
 from sealcheck.adapters.ledger import ItemLedger
 from sealcheck.adapters.reconcile import SUPERVISOR_ROLE, Decision, Reconciler, Reconciliation
 from sealcheck.adapters.station import Station, StationConfig
 from sealcheck.core.intake import parse_header, parse_recipient_list
 from sealcheck.core.validation import Candidate, EngineId
-from sealcheck.errors import SealCheckError
+from sealcheck.errors import SealCheckError, StationError
 from sealcheck.models import Actor, ExpectedEntry
+from sealcheck.render import load_manifest
 from sealcheck.synthetic import Letter, recipients, to_csv
 
 ORACLE: EngineId = ("oracle", "ground-truth", "-")
@@ -28,14 +32,40 @@ ASSISTANT = Actor.user("assistant.demo")
 SUPERVISOR = Actor.user("supervisor.demo")
 ADMISSIONS = Actor.user("admissions.demo")
 
-Reader = Callable[[Letter], list[Candidate]]
+
+@dataclass(frozen=True)
+class Reading:
+    """What the station gets for one inserted letter: its stored crop and the engine readings."""
+
+    crop_ref: str
+    crop_sha256: str
+    candidates: Iterable[Candidate]
 
 
-def oracle_reader(letter: Letter) -> list[Candidate]:
+Reader = Callable[[Letter], Reading]
+
+
+def oracle_reader(letter: Letter) -> Reading:
     """Ground truth, or an unreadable street line for a degraded sheet."""
     e = letter.entry
     street = "" if letter.degraded else e.street
-    return [Candidate(*ORACLE, e.name, street, e.zip5, legible=not letter.degraded)]
+    ref = f"synthetic:{e.applicant_ref}"
+    candidate = Candidate(*ORACLE, e.name, street, e.zip5, legible=not letter.degraded)
+    return Reading(ref, hashlib.sha256(ref.encode()).hexdigest(), [candidate])
+
+
+def crop_reader(recorded: RecordedReader, evalset_dir: Path, variant: str = "clean") -> Reader:
+    """Read each letter from its frozen crop in `variant`, through the recorded engines."""
+    crops = {r.applicant_ref: r for r in load_manifest(evalset_dir) if r.variant == variant}
+
+    def read(letter: Letter) -> Reading:
+        record = crops.get(letter.entry.applicant_ref)
+        if record is None:
+            raise StationError(f"no frozen crop for {letter.entry.applicant_ref}")
+        png = (evalset_dir / record.file).read_bytes()
+        return Reading(f"evalset/{record.file}", record.sha256, recorded.candidates(png))
+
+    return read
 
 
 class Run:
@@ -86,9 +116,9 @@ class Run:
         capture_no = self._next.get(batch_id, 0) + 1
         self._next[batch_id] = capture_no
         self.contents[(batch_id, capture_no)] = letters
-        ref = f"synthetic:{batch_id}:{capture_no}:{letters[0].entry.applicant_ref}"
-        self.station.capture(batch_id, capture_no, ref, hashlib.sha256(ref.encode()).hexdigest())
-        messages = self.station.submit(batch_id, capture_no, self.reader(letters[0]))
+        reading = self.reader(letters[0])
+        self.station.capture(batch_id, capture_no, reading.crop_ref, reading.crop_sha256)
+        messages = self.station.submit(batch_id, capture_no, reading.candidates)
         self.say(*(f"[station] {m}" for m in messages))
         if any(m.startswith("PROMPT") for m in messages):
             self.say(*(f"[station] {m}" for m in self.station.band(batch_id, ASSISTANT)))
@@ -159,6 +189,7 @@ def _double_insertion(run: Run, batch_id: str, *, recover: bool) -> dict[str, An
     run.open_batch(batch_id, entries)
     letters = _letters(entries)
     concealing = 0
+    opened = False
     i = 0
     while i < len(letters):
         if letters[i].entry.seq == 18:  # sheets 18 and 19 stuck together
@@ -166,9 +197,13 @@ def _double_insertion(run: Run, batch_id: str, *, recover: bool) -> dict[str, An
             i += 2
             continue
         run.insert(batch_id, [letters[i]])
-        if recover and letters[i].entry.seq == 20:
-            run.say("[assistant] window of capture 18 matches; opening it")
+        prompted = any("SEQUENCE_GAP" in line and "(seq 19)" in line for line in run.lines)
+        if recover and prompted and run.station.open_recovery(batch_id) is None and not opened:
+            run.say(
+                f"[assistant] checking the windows named in the gap; opening capture {concealing}"
+            )
             run.recover(batch_id, concealing)
+            opened = True
         i += 1
     return {"entries": entries, "concealing": concealing}
 

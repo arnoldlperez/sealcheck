@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.119,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    95.0
+   ],
+   "text": "Kofi Kowalski"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    77.0
+   ],
+   "text": "6799 Pine Ci:"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    93.0
+   ],
+   "text": "Clearwater, FL 33"
+  }
+ ]
+}

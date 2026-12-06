@@ -1,0 +1,29 @@
+{
+ "elapsed_s": 0.11,
+ "lines": [
+  {
+   "conf": [
+    95.0,
+    95.0
+   ],
+   "text": "Amara Castillo"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    96.0
+   ],
+   "text": "2670 Magnolia Way"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    96.0,
+    96.0
+   ],
+   "text": "Fort Myers, FL 33901"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.108,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    96.0
+   ],
+   "text": "Yusuf Tanaka"
+  },
+  {
+   "conf": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "text": "4183 Cedar Ct"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    96.0
+   ],
+   "text": "Naples, FL 34102"
+  }
+ ]
+}

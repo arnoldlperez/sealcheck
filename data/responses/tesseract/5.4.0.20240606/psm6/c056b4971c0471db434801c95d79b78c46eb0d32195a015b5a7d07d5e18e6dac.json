@@ -1,0 +1,26 @@
+{
+ "elapsed_s": 0.119,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    96.0
+   ],
+   "text": "Marco Kowalski"
+  },
+  {
+   "conf": [
+    96.0
+   ],
+   "text": "1906"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    95.0
+   ],
+   "text": "Orlando, FL 32801"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.108,
+ "lines": [
+  {
+   "conf": [
+    20.0,
+    88.0
+   ],
+   "text": "Jos Lindqvist"
+  },
+  {
+   "conf": [
+    47.0,
+    94.0,
+    82.0
+   ],
+   "text": "802 Cedar ct"
+  },
+  {
+   "conf": [
+    85.0,
+    94.0,
+    96.0
+   ],
+   "text": "Tallanassee, FL 32301"
+  }
+ ]
+}

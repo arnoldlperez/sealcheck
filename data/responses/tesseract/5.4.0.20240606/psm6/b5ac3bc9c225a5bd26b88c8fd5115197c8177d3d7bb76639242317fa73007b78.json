@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.104,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    96.0
+   ],
+   "text": "Eli Vasquez"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    96.0
+   ],
+   "text": "5964 Fowler Ave"
+  },
+  {
+   "conf": [
+    96.0,
+    93.0,
+    95.0
+   ],
+   "text": "Orlando, FL 32801"
+  }
+ ]
+}

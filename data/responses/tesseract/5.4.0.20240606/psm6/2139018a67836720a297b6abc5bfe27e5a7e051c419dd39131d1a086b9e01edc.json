@@ -1,0 +1,27 @@
+{
+ "elapsed_s": 0.109,
+ "lines": [
+  {
+   "conf": [
+    95.0,
+    96.0
+   ],
+   "text": "Eli Vasquez"
+  },
+  {
+   "conf": [
+    93.0,
+    90.0
+   ],
+   "text": "5964 Fowle"
+  },
+  {
+   "conf": [
+    95.0,
+    91.0,
+    91.0
+   ],
+   "text": "Orlando, FL 32801"
+  }
+ ]
+}

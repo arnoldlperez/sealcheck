@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.105,
+ "lines": [
+  {
+   "conf": [
+    0.0,
+    96.0
+   ],
+   "text": "\u00a9ll Vasquez"
+  },
+  {
+   "conf": [
+    69.0,
+    95.0,
+    68.0
+   ],
+   "text": "9964 Fowler aye"
+  },
+  {
+   "conf": [
+    95.0,
+    95.0,
+    93.0
+   ],
+   "text": "Orlando, FL 32801"
+  }
+ ]
+}

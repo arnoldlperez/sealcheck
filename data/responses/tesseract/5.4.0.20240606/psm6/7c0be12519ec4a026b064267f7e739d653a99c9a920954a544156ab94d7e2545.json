@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.101,
+ "lines": [
+  {
+   "conf": [
+    89.0,
+    92.0
+   ],
+   "text": "priya Patel"
+  },
+  {
+   "conf": [
+    95.0,
+    95.0,
+    87.0
+   ],
+   "text": "4047 sunset Pl"
+  },
+  {
+   "conf": [
+    90.0,
+    50.0,
+    50.0
+   ],
+   "text": "garasota, FL 34296"
+  }
+ ]
+}

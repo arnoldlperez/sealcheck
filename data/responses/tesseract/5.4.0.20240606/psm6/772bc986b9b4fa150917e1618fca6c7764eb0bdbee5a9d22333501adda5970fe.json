@@ -1,0 +1,27 @@
+{
+ "elapsed_s": 0.131,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    96.0
+   ],
+   "text": "Yusuf Kowalski"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    95.0
+   ],
+   "text": "7712 Lake Ter"
+  },
+  {
+   "conf": [
+    96.0,
+    72.0
+   ],
+   "text": "Lakeland, FL."
+  }
+ ]
+}

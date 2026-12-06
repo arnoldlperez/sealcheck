@@ -1,0 +1,26 @@
+{
+ "elapsed_s": 0.107,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    95.0
+   ],
+   "text": "Yusuf Tanaka"
+  },
+  {
+   "conf": [
+    96.0,
+    93.0
+   ],
+   "text": "4183 Ce"
+  },
+  {
+   "conf": [
+    96.0,
+    35.0
+   ],
+   "text": "Naples, Fi"
+  }
+ ]
+}

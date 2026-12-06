@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.102,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    96.0
+   ],
+   "text": "Eli Patel"
+  },
+  {
+   "conf": [
+    96.0,
+    95.0,
+    67.0
+   ],
+   "text": "5879 Palm Dr"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    94.0
+   ],
+   "text": "Fort Myers, FL"
+  }
+ ]
+}

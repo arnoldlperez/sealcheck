@@ -1,0 +1,28 @@
+{
+ "elapsed_s": 0.112,
+ "lines": [
+  {
+   "conf": [
+    96.0,
+    96.0
+   ],
+   "text": "Gus Patel"
+  },
+  {
+   "conf": [
+    96.0,
+    96.0,
+    96.0
+   ],
+   "text": "3627 Magnolia Way"
+  },
+  {
+   "conf": [
+    96.0,
+    93.0,
+    93.0
+   ],
+   "text": "Orlando, FL 32801"
+  }
+ ]
+}
