@@ -76,7 +76,7 @@
    "config": "llm",
    "variant": "fold",
    "items": 29,
-   "exceptions": 1,
+   "exceptions": 2,
    "wrong_recipient": 0,
    "absence_named": true,
    "ocr_reads": 0,
@@ -124,7 +124,7 @@
    "config": "ocr_then_llm",
    "variant": "fold",
    "items": 29,
-   "exceptions": 1,
+   "exceptions": 2,
    "wrong_recipient": 0,
    "absence_named": true,
    "ocr_reads": 29,
@@ -161,33 +161,33 @@
   {
    "config": "llm",
    "items": 116,
-   "exception_rate": 0.034482758620689655,
+   "exception_rate": 0.04310344827586207,
    "clean_rate": 0.034482758620689655,
-   "degraded_rate": 0.034482758620689655,
+   "degraded_rate": 0.04597701149425287,
    "wrong_recipient": 0,
    "absences_named": "4/4",
    "llm_reads": 116,
    "eligible": true,
-   "rate_without_defect": 0.0
+   "rate_without_defect": 0.008928571428571428
   },
   {
    "config": "ocr_then_llm",
    "items": 116,
-   "exception_rate": 0.034482758620689655,
+   "exception_rate": 0.04310344827586207,
    "clean_rate": 0.034482758620689655,
-   "degraded_rate": 0.034482758620689655,
+   "degraded_rate": 0.04597701149425287,
    "wrong_recipient": 0,
    "absences_named": "4/4",
    "llm_reads": 52,
    "eligible": true,
-   "rate_without_defect": 0.0
+   "rate_without_defect": 0.008928571428571428
   }
  ],
  "selected": "ocr_then_llm",
  "notes": [
-  "ocr_then_llm ties with llm at 3.4%; it sends fewer crops to the external model (52 vs 116)",
-  "ocr_then_llm lowers degraded exceptions by 55.2% versus OCR alone (margin 5%), so the vision LLM is retained",
-  "ocr_then_llm has the lowest exception rate among eligible configurations (3.4%)"
+  "ocr_then_llm ties with llm at 4.3%; it sends fewer crops to the external model (52 vs 116)",
+  "ocr_then_llm lowers degraded exceptions by 54.0% versus OCR alone (margin 5%), so the vision LLM is retained",
+  "ocr_then_llm has the lowest exception rate among eligible configurations (4.3%)"
  ],
  "latency": {
   "tesseract": {

@@ -31,6 +31,7 @@ class Candidate:
     zip_code: str
     legible: bool
     confidence: float | None = None
+    timed_out: bool = False  # the engine exceeded its NFR-12 time share
 
     @property
     def engine_id(self) -> EngineId:
@@ -58,7 +59,13 @@ def validate(
     traceable: bool,
     confidence_floor: float = OCR_CONFIDENCE_FLOOR,
 ) -> Verdict:
-    """Apply R1-R5 in order and return the first failure, or the matched entry."""
+    """Apply R1-R5 in order and return the first failure, or the matched entry.
+
+    A reading that took longer than its engine's time share is an exception before any rule
+    is applied (NFR-12): a late answer is never a pass.
+    """
+    if candidate.timed_out:
+        return Verdict(None, ExceptionType.ENGINE_TIMEOUT)
     if not _is_legible(candidate, confidence_floor):
         return Verdict(None, ExceptionType.UNREADABLE)  # R1
     key = match_key(candidate.name, candidate.street, candidate.zip_code)

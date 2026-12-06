@@ -88,3 +88,22 @@ def test_candidate_without_a_stored_crop_is_untraceable() -> None:
     assert validate(_read(), [ANA], set(), APPROVED, traceable=False).failed is (
         ExceptionType.UNTRACEABLE
     )
+
+
+def test_timed_out_reading_is_an_exception_even_if_it_would_match() -> None:
+    late = Candidate(
+        "tesseract",
+        "5.4.0",
+        "-",
+        "Ana Ortiz",
+        "4202 E Fowler Ave",
+        "33620",
+        legible=True,
+        confidence=99.0,
+        timed_out=True,
+    )
+
+    assert (
+        validate(late, [ANA], set(), APPROVED, traceable=True).failed
+        is ExceptionType.ENGINE_TIMEOUT
+    )

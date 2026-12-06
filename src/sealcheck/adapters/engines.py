@@ -15,6 +15,7 @@ import json
 import re
 import time
 from collections.abc import Iterator, Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -27,6 +28,7 @@ PROMPT_VERSION = "addr-v1"
 DEFAULT_LLM_MODEL = "gemini-3.5-flash-lite"
 LLM_ID: EngineId = ("gemini", DEFAULT_LLM_MODEL, PROMPT_VERSION)
 APPROVED_ENGINES = frozenset({OCR_ID, LLM_ID})  # NFR-17: anything else fails R4
+TIME_BUDGET_S = {"tesseract": 1.0, "gemini": 4.0}  # NFR-12 share per engine
 
 PROMPT = (
     "The image is the address block of a letter, seen through an envelope window. "
@@ -162,11 +164,13 @@ def llm_candidate(engine_id: EngineId, raw: Mapping[str, Any]) -> Candidate:
 
 
 def parse(engine_id: EngineId, raw: Mapping[str, Any]) -> Candidate:
-    return (
-        ocr_candidate(engine_id, raw)
-        if engine_id[0] == "tesseract"
-        else llm_candidate(engine_id, raw)
-    )
+    """A Candidate from a raw response, marked timed out if it exceeded its NFR-12 share."""
+    is_ocr = engine_id[0] == "tesseract"
+    candidate = ocr_candidate(engine_id, raw) if is_ocr else llm_candidate(engine_id, raw)
+    budget = TIME_BUDGET_S.get(engine_id[0])
+    if budget is not None and float(raw.get("elapsed_s", 0.0)) > budget:
+        return replace(candidate, timed_out=True)
+    return candidate
 
 
 class ResponseStore:

@@ -119,3 +119,12 @@ def test_live_tesseract_reads_a_clean_crop(tmp_path: Path) -> None:
     raw = engine.run((EVALSET_DIR / "07_clean.png").read_bytes())
 
     assert manifest_zip in ocr_candidate(engine.engine_id, raw).zip_code
+
+
+def test_reading_slower_than_its_time_share_is_marked_timed_out() -> None:
+    from sealcheck.adapters.engines import parse
+
+    assert not parse(OCR_ID, {**OCR_RAW, "elapsed_s": 1.0}).timed_out
+    assert parse(OCR_ID, {**OCR_RAW, "elapsed_s": 1.01}).timed_out
+    slow = {"text": '{"name": "A"}', "elapsed_s": 4.5}
+    assert parse(LLM_ID, slow).timed_out

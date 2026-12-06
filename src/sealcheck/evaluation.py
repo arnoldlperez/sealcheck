@@ -16,6 +16,7 @@ from sealcheck.adapters.engines import (
     APPROVED_ENGINES,
     LLM_ID,
     OCR_ID,
+    TIME_BUDGET_S,
     RecordedReader,
     ResponseStore,
 )
@@ -31,7 +32,6 @@ HIDDEN_SEQ, CONCEALING_SEQ = 19, 18
 DEFECT_REFS = frozenset({"SYN-102-0020"})
 CLEAN_CEILING = 0.05  # NFR-18: exception rate on clean captures must not exceed 5%
 LLM_MARGIN = 0.05  # NFR-18: an LLM configuration must beat OCR by 5 points on degraded captures
-BUDGET_S = {"tesseract": 1.0, "gemini": 4.0}  # NFR-12 per-engine time budget
 
 
 @dataclass(frozen=True)
@@ -192,7 +192,7 @@ def latency(store: ResponseStore, evalset_dir: Path) -> dict[str, dict[str, Any]
         times = [raw["elapsed_s"] for r in records if (raw := store.get(engine_id, r.sha256))]
         if not times:
             continue
-        budget = BUDGET_S[engine_id[0]]
+        budget = TIME_BUDGET_S[engine_id[0]]
         out[engine_id[0]] = {
             "calls": len(times),
             "median_s": round(statistics.median(times), 2),
@@ -237,7 +237,10 @@ def to_markdown(result: dict[str, Any]) -> str:
         "`data/responses/`. It replays offline, so the numbers reproduce exactly with no API key.",
         "",
         "Each cell is one 30-letter batch run through the real station and reconciliation, with "
-        "letter 19 folded behind letter 18 (the seeded absence), so 29 captures per batch.",
+        "letter 19 folded behind letter 18 (the seeded absence), so 29 captures per batch. "
+        "There is one run: every reading was recorded once and is replayed, so a rerun gives "
+        "the same numbers. A reading slower than its engine's NFR-12 share (OCR 1 s, Gemini "
+        "4 s) is an ENGINE_TIMEOUT exception, never a pass.",
         "",
         "## By configuration",
         "",

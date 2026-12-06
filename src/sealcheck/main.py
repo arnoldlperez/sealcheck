@@ -44,7 +44,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="oracle: synthetic ground truth; recorded: OCR/LLM readings of crops (S2, S5)",
     )
     demo.add_argument(
-        "--config", choices=[c.value for c in EngineConfig], default=EngineConfig.OCR_THEN_LLM.value
+        "--config",
+        choices=[c.value for c in EngineConfig],
+        default=None,
+        help="extraction configuration (default: SEALCHECK_ENGINE_CONFIG, else ocr_then_llm)",
     )
     gen = commands.add_parser("generate-evalset", help="render the frozen synthetic crop set")
     gen.add_argument("--force", action="store_true", help="overwrite the frozen set")
@@ -140,7 +143,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "demo":
         names = list(SCENARIOS) if args.scenario == "all" else [args.scenario]
-        return run_demo(names, args.reader, args.config)
+        config = args.config or load_settings().engine_config.value
+        return run_demo(names, args.reader, config)
     if args.command == "record":
         return record_readings(args.engines)
     if args.command == "evaluate":
