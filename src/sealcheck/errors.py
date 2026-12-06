@@ -26,3 +26,19 @@ class IntakeError(SealCheckError):
 
 class EngineError(SealCheckError):
     """An extraction engine failed or timed out (C4)."""
+
+
+class StationError(SealCheckError):
+    """A station action that the batch's current state does not allow (C7, I2, I5)."""
+
+
+class AuthorizationError(SealCheckError):
+    """The acting user's role may not take this action (NFR-04, NFR-21)."""
+
+
+class GateRefusedError(SealCheckError):
+    """Dispatch refused by the CP3 gate. `unmet` lists every condition that failed."""
+
+    def __init__(self, unmet: list[str]) -> None:
+        self.unmet = tuple(unmet)
+        super().__init__("dispatch refused: " + "; ".join(unmet))

@@ -74,6 +74,7 @@ CREATE TABLE IF NOT EXISTS capture (
     set_aside      INTEGER NOT NULL DEFAULT 0,
     bundle_no      INTEGER,
     recovery_of    INTEGER,
+    opened         INTEGER NOT NULL DEFAULT 0,
     UNIQUE (batch_id, capture_no)
 );
 
@@ -108,6 +109,70 @@ CREATE TABLE IF NOT EXISTS audit_event (
 );
 
 CREATE INDEX IF NOT EXISTS audit_event_object ON audit_event(object_ref);
+
+CREATE TABLE IF NOT EXISTS candidate (
+    candidate_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    capture_id      INTEGER NOT NULL REFERENCES capture(capture_id),
+    engine          TEXT NOT NULL,
+    engine_version  TEXT NOT NULL,
+    prompt_version  TEXT NOT NULL,
+    name            TEXT NOT NULL,
+    street          TEXT NOT NULL,
+    zip             TEXT NOT NULL,
+    legible         INTEGER NOT NULL,
+    confidence      REAL,
+    failed_rule     TEXT
+);
+
+CREATE TABLE IF NOT EXISTS recovery (
+    batch_id       TEXT NOT NULL REFERENCES batch(batch_id),
+    suspect_no     INTEGER NOT NULL,
+    opened_by      TEXT NOT NULL,
+    opened_at      TEXT NOT NULL,
+    done_by        TEXT,
+    done_at        TEXT,
+    PRIMARY KEY (batch_id, suspect_no)
+);
+
+CREATE TABLE IF NOT EXISTS reconciliation (
+    batch_id      TEXT NOT NULL REFERENCES batch(batch_id),
+    version       INTEGER NOT NULL,
+    list_version  INTEGER,
+    computed_at   TEXT NOT NULL,
+    payload       TEXT NOT NULL,
+    PRIMARY KEY (batch_id, version)
+);
+
+CREATE TABLE IF NOT EXISTS decision (
+    decision_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id       TEXT NOT NULL REFERENCES batch(batch_id),
+    recon_version  INTEGER NOT NULL,
+    decision       TEXT NOT NULL,
+    user           TEXT NOT NULL,
+    reason         TEXT,
+    ts             TEXT NOT NULL,
+    covered        TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS incident (
+    incident_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id      TEXT NOT NULL REFERENCES batch(batch_id),
+    missing       TEXT NOT NULL,
+    suspects      TEXT NOT NULL,
+    decision_id   INTEGER NOT NULL REFERENCES decision(decision_id),
+    state         TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS mailed_log (
+    entry_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    applicant_ref  TEXT NOT NULL,
+    name           TEXT NOT NULL,
+    batch_id       TEXT NOT NULL REFERENCES batch(batch_id),
+    dispatch_date  TEXT NOT NULL,
+    outcome        TEXT NOT NULL,
+    incident_id    INTEGER REFERENCES incident(incident_id),
+    capture_id     INTEGER REFERENCES capture(capture_id)
+);
 
 CREATE TRIGGER IF NOT EXISTS audit_event_no_update BEFORE UPDATE ON audit_event
 BEGIN SELECT RAISE(ABORT, 'audit_event is append-only'); END;
