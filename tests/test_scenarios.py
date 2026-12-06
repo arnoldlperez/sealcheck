@@ -8,7 +8,7 @@ import pytest
 
 from sealcheck.adapters.reconcile import SUPERVISOR_ROLE, Decision
 from sealcheck.core.suspects import SuspectCase
-from sealcheck.errors import AuthorizationError, StationError
+from sealcheck.errors import AuthorizationError, IllegalTransitionError, StationError
 from sealcheck.main import main
 from sealcheck.models import ExceptionType, ItemStatus
 from sealcheck.scenarios import (
@@ -156,3 +156,26 @@ def test_demo_command_runs_every_scenario(capsys: pytest.CaptureFixture[str]) ->
     assert main(["demo", "all"]) == 0
     out = capsys.readouterr().out
     assert out.count("===") == 6 and "ORDER_DISTURBED" in out
+
+
+def test_refused_state_change_leaves_no_decision_record(run: Run) -> None:
+    _reconciled(run)
+    run.reconciler.decide("B", 1, Decision.HOLD, SUPERVISOR, role=SUPERVISOR_ROLE, reason="wait")
+
+    with pytest.raises(IllegalTransitionError):
+        run.reconciler.decide("B", 1, Decision.HOLD, SUPERVISOR, role=SUPERVISOR_ROLE)
+    assert run.conn.execute("SELECT COUNT(*) FROM decision").fetchone()[0] == 1
+
+
+def test_no_envelope_can_be_opened_after_dispatch(run: Run) -> None:
+    s1_clean(run)
+
+    with pytest.raises(StationError, match="dispatched"):
+        run.station.open_suspect("S1", 1, ASSISTANT)
+
+
+def test_every_mailed_entry_resolves_to_its_capture(run: Run) -> None:
+    s2_double_insertion_recovered(run)
+
+    rows = run.conn.execute("SELECT capture_id FROM mailed_log WHERE batch_id = 'S2'").fetchall()
+    assert len(rows) == 30 and all(r["capture_id"] is not None for r in rows)

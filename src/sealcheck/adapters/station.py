@@ -25,6 +25,7 @@ from sealcheck.models import Actor, BatchState, ExceptionType, ExpectedEntry, It
 CORRECTION_ENGINE: EngineId = ("assistant-correction", "-", "-")
 _ACCOUNTED = (ItemStatus.VALIDATED.value, ItemStatus.CORRECTED.value)
 _HAS_SEQ = (*_ACCOUNTED, ItemStatus.SUPERSEDED.value)
+_DISPATCHED = (BatchState.DISPATCHED, BatchState.DISPATCHED_WITH_OVERRIDE)
 
 
 @dataclass(frozen=True)
@@ -130,6 +131,8 @@ class Station:
         capture_id = self._capture_id(batch_id, capture_no)
         item = self._item_for(capture_id)
         last = self._last_candidate(capture_id)
+        if last is None:
+            raise StationError(f"capture {capture_no} has no reading to correct")
         values = {"name": last["name"], "street": last["street"], "zip5": last["zip"]}
         corrected = {**values, **changes}
         candidate = Candidate(
@@ -165,6 +168,8 @@ class Station:
 
     def open_suspect(self, batch_id: str, capture_no: int, user: Actor) -> list[str]:
         """Open a suspect envelope (FR-17): supersede its item and start a recovery."""
+        if self._batches.state(batch_id) in _DISPATCHED:
+            raise StationError(f"batch {batch_id} has been dispatched; its envelopes are gone")
         if self.open_recovery(batch_id) is not None:
             raise StationError("finish the open recovery before opening another envelope")
         capture_id = self._capture_id(batch_id, capture_no)
@@ -376,8 +381,8 @@ class Station:
             raise StationError("this capture has no item yet")
         return int(row["item_id"])
 
-    def _last_candidate(self, capture_id: int) -> sqlite3.Row:
-        row: sqlite3.Row = self._conn.execute(
+    def _last_candidate(self, capture_id: int) -> sqlite3.Row | None:
+        row: sqlite3.Row | None = self._conn.execute(
             "SELECT * FROM candidate WHERE capture_id = ? ORDER BY candidate_id DESC LIMIT 1",
             (capture_id,),
         ).fetchone()

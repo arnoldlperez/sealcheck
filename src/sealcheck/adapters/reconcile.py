@@ -22,7 +22,7 @@ from sealcheck.core.gate import GateFacts, unmet_conditions
 from sealcheck.core.normalize import normalize_text
 from sealcheck.core.suspects import SuspectSet, suspects_for
 from sealcheck.errors import AuthorizationError, GateRefusedError, StationError
-from sealcheck.models import Actor, BatchState
+from sealcheck.models import Actor, BatchState, ItemStatus
 
 SUPERVISOR_ROLE = "supervisor"
 
@@ -58,6 +58,7 @@ class LogEntry:
     dispatch_date: str
     outcome: str
     incident_id: int | None
+    capture_id: int | None
 
 
 class Reconciler:
@@ -157,15 +158,15 @@ class Reconciler:
         if latest is None or recon_version != latest.version:
             raise StationError(f"reconciliation v{recon_version} is not the latest; reload it")
         if decision is Decision.HOLD:
-            self._record(batch_id, latest, decision, user, reason, covered={})
             self._batches.set_state(batch_id, BatchState.HELD, user)
+            self._record(batch_id, latest, decision, user, reason, covered={})
             return [f"batch {batch_id} held by {user.name}: {reason or 'no reason given'}"]
         if decision is Decision.DISPATCH:
             unmet = unmet_conditions(self._gate_facts(batch_id, latest))
             if unmet:
                 raise GateRefusedError(unmet)
-            self._record(batch_id, latest, decision, user, reason, covered={})
             self._batches.set_state(batch_id, BatchState.DISPATCHED, user)
+            self._record(batch_id, latest, decision, user, reason, covered={})
             with self._conn:
                 self._conn.execute("UPDATE batch SET verified = 1 WHERE batch_id = ?", (batch_id,))
             self._write_log(batch_id, latest, "dispatched", incident=None)
@@ -218,6 +219,7 @@ class Reconciler:
                 r["dispatch_date"],
                 r["outcome"],
                 r["incident_id"],
+                r["capture_id"],
             )
             for r in rows
             if normalize_text(r["name"]) == wanted
@@ -238,8 +240,8 @@ class Reconciler:
             raise StationError("an override needs a reason (FR-13)")
         unopened = [c for c in latest.suspect_captures if c in self._station.sealed(batch_id)]
         covered = {"entries": list(latest.outstanding), "suspects": unopened}
-        decision_id = self._record(batch_id, latest, Decision.OVERRIDE, user, reason, covered)
         self._batches.set_state(batch_id, BatchState.DISPATCHED_WITH_OVERRIDE, user)
+        decision_id = self._record(batch_id, latest, Decision.OVERRIDE, user, reason, covered)
         incident = None
         if unopened:
             with self._conn:
@@ -314,20 +316,29 @@ class Reconciler:
         entries = {e.applicant_ref: e for e in self._batches.expected_entries(batch_id)}
         suspect_refs = self._refs_in(batch_id, latest.suspect_captures)
         today = self._clock().date().isoformat()
-        rows = []
+        evidence = self._evidence(batch_id)
+        rows: list[tuple[str, str, str, str, str, int | None, int | None]] = []
         for ref in latest.accounted:
             linked = incident if ref in suspect_refs else None
-            rows.append((ref, entries[ref].name, batch_id, today, outcome, linked))
+            rows.append((ref, entries[ref].name, batch_id, today, outcome, linked, evidence[ref]))
         for ref in latest.outstanding:
-            rows.append(
-                (ref, entries[ref].name, batch_id, today, "not_mailed_" + outcome, incident)
-            )
+            missed = "not_mailed_" + outcome
+            rows.append((ref, entries[ref].name, batch_id, today, missed, incident, None))
         with self._conn:
             self._conn.executemany(
                 "INSERT INTO mailed_log (applicant_ref, name, batch_id, dispatch_date, outcome,"
-                " incident_id) VALUES (?, ?, ?, ?, ?, ?)",
+                " incident_id, capture_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 rows,
             )
+
+    def _evidence(self, batch_id: str) -> dict[str, int]:
+        """NFR-06: the capture behind each accounted recipient (its validated or corrected item)."""
+        rows = self._conn.execute(
+            "SELECT i.matched_entry, c.capture_id FROM item i JOIN capture c"
+            " ON c.capture_id = i.capture_id WHERE c.batch_id = ? AND i.status IN (?, ?)",
+            (batch_id, ItemStatus.VALIDATED.value, ItemStatus.CORRECTED.value),
+        ).fetchall()
+        return {r["matched_entry"]: int(r["capture_id"]) for r in rows}
 
     def _refs_in(self, batch_id: str, capture_nos: list[int]) -> set[str]:
         """Applicants whose letters were read from these captures (the concealing envelopes)."""

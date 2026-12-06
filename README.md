@@ -12,7 +12,19 @@ SealCheck reads the address block of each letter as it goes into its envelope. I
 
 ## Architecture summary
 
-*TBD.* Components C1–C10 and interfaces I1–I8 follow the Solution Design Report §6–7.
+Components follow the Solution Design Report §6–7. Pure rules live in `core/` and take data in and out; storage and orchestration live in `adapters/`.
+
+| Component | Code | Status |
+|---|---|---|
+| C1 Batch Intake | `core/intake.py`, `adapters/batches.py` | Built |
+| C2 Capture Agent, C3 Capture Store | `adapters/station.py` (`capture`) | Built for synthetic captures; crop rendering in progress |
+| C4 Extraction | — | In progress (Tesseract and Gemini with recorded responses) |
+| C5 Item Ledger | `adapters/ledger.py` | Built |
+| C6 Validation Rules | `core/normalize.py`, `core/validation.py`, `core/order.py`, `core/locator.py` | Built |
+| C7 Station Exception View | `adapters/station.py` actions, shown by `sealcheck demo` | Built as a command-line view (no web UI) |
+| C8 Reconciliation + Log | `core/suspects.py`, `adapters/reconcile.py` | Built |
+| C9 Dispatch Workbench | `core/gate.py`, `Reconciler.decide` | Built as a command-line view |
+| C10 Audit Trail | `adapters/audit.py`, plus database triggers that make it append-only | Built |
 
 ## Data and access boundaries
 
@@ -20,6 +32,7 @@ SealCheck reads the address block of each letter as it goes into its envelope. I
 - **Crops only.** The capture step keeps only the address-block crop. Full frames and letter body text are never stored or transmitted (NFR-26).
 - **Vision model.** The optional LLM engine sends address-block crops to the Gemini API. On Google's free tier, inputs may be used to improve Google's products. That is acceptable for synthetic data only. A real deployment would need a paid tier with no-training terms, or a locally hosted model.
 - **Secrets.** The API key lives in a git-ignored `.env`. Only `.env.example` is committed.
+- **What a recipient list may contain.** Batch Intake accepts only lists marked synthetic, and only the columns `seq`, `applicant_ref`, `name`, `street`, `city`, `state` and `zip`. A list carrying a decision, residency code or any other column is refused.
 - **No key needed to run.** The frozen image set ([data/evalset/](data/)) and the recorded model responses ([data/responses/](data/)) are committed. Tests, the demo and the evaluation replay from them offline. A capture with no recorded response and no key becomes an exception for a person to resolve. It is never validated silently.
 
 ## Prerequisites
@@ -41,7 +54,12 @@ All settings are listed and explained in [.env.example](.env.example).
 
 ## Run
 
-*TBD.*
+```bash
+uv run sealcheck demo        # all acceptance scenarios, S1-S6
+uv run sealcheck demo S2     # one scenario
+```
+
+Each scenario runs on a fresh in-memory database and prints what the station and the supervisor see. Until the extraction engines land, captures are read by an *oracle* that returns each synthetic letter's ground truth; the output says so.
 
 ## Test
 
@@ -53,7 +71,16 @@ uv run mypy src          # type check
 
 ## Demonstration path
 
-*TBD:* the seeded scenarios S1–S5 and the steps to walk through each.
+Run `uv run sealcheck demo` and read each block. What to look for:
+
+| Scenario | Look for |
+|---|---|
+| S1 Clean batch | 30 accounted, 0 outstanding; dispatch passes the gate |
+| S2 Double insertion, recovered | `SEQUENCE_GAP` naming captures 18 and 19 with their location and window name; capture 18 opened; gap closed; dispatch passes |
+| S3 Unreadable capture | `EXCEPTION UNREADABLE`, then the assistant's correction |
+| S4 Missing or sequence-less list | No list: dispatch refused as unverifiable. No sequence numbers: every envelope is a suspect |
+| S5 Override with an unopened suspect | Dispatch refused, then overridden; `INCIDENT`; both affected applicants' log entries show it; a reprint leaves it open |
+| S6 Disturbed stack order | A one-place slip closes by itself; a re-stacked segment raises `ORDER_DISTURBED`; suspects start at the last in-order point; the hidden letter is recovered |
 
 ## Evaluation
 
@@ -65,7 +92,9 @@ See [docs/ai-use-log.md](docs/ai-use-log.md).
 
 ## Known limitations
 
-*TBD.* Designed but not built, because these need a physical station or a production environment: live camera capture and insertion trigger, station timing (NFR-12/13), offline queueing (NFR-23), station ergonomics (NFR-25), automatic image deletion (NFR-02), and encryption at rest (NFR-05).
+- Designed but not built, because these need a physical station or a production environment: live camera capture and insertion trigger, station timing (NFR-12/13), offline queueing (NFR-23), station ergonomics (NFR-25), automatic image deletion (NFR-02), and encryption at rest (NFR-05).
+- The station and supervisor views are command-line output, not the server-rendered pages in the design (report CH-14).
+- Roles are passed as a parameter and checked (only a supervisor may decide dispatch), but there is no login or authentication.
 
 ## Repository
 
