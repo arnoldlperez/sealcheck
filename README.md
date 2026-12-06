@@ -40,7 +40,7 @@ Components follow the Solution Design Report §6–7 ([diagram source](docs/arch
 ## Prerequisites
 
 - Python 3.13 and [uv](https://docs.astral.sh/uv/)
-- Tesseract OCR 5.x on `PATH`, or set `TESSERACT_CMD` in `.env`. On Windows: `winget install UB-Mannheim.TesseractOCR`. On Debian or Ubuntu: `apt install tesseract-ocr`.
+- Optional: Tesseract OCR 5.x, only to record new OCR readings (`sealcheck record`). On `PATH`, or set `TESSERACT_CMD` in `.env`. On Windows: `winget install UB-Mannheim.TesseractOCR`. On Debian or Ubuntu: `apt install tesseract-ocr`. Without it, the demo and evaluation still run, and one live-OCR test is skipped.
 - Optional: a Gemini API key from Google AI Studio. You need one only to call the model live on new images. Tests, the demo and the evaluation run without one, from recorded responses.
 
 ## Setup and configuration
