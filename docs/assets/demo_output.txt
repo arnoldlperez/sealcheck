@@ -61,7 +61,7 @@
 [station] capture 18: validated Hana Romero (seq 18)
 [station] capture 19: validated José Lindqvist (seq 20)
 [station] SEQUENCE_GAP: Amara Castillo (seq 19) missing; check capture 18 (unbanded envelopes, envelope 18; window: Hana Romero) and capture 19 (unbanded envelopes, envelope 19; window: José Lindqvist)
-[assistant] checking the windows named in the gap; opening capture 18
+[assistant] opening capture 18, named in the gap message
 [station] capture 18: opened by assistant.demo; re-insert each letter found inside
 [station] capture 20: validated Hana Romero (seq 18)
 [station] capture 21: validated Amara Castillo (seq 19)
@@ -92,7 +92,7 @@
 [station] capture 4: validated Eli Silva (seq 4)
 [station] capture 5: EXCEPTION UNREADABLE - shown to the assistant
 [station] capture 6: validated Jada Haddad (seq 6)
-[station] SEQUENCE_GAP: Hana Rivera (seq 5) missing; check capture 5 (unbanded envelopes, envelope 5; window: Hana Rivera) and capture 6 (unbanded envelopes, envelope 6; window: Jada Haddad)
+[station] SEQUENCE_GAP: Hana Rivera (seq 5) missing; check capture 4 (unbanded envelopes, envelope 4; window: Eli Silva) and capture 5 (unbanded envelopes, envelope 5; window: Hana Rivera) and capture 6 (unbanded envelopes, envelope 6; window: Jada Haddad)
 [station] capture 7: validated Vic Ferreira (seq 7)
 [station] capture 8: validated Hana Wu (seq 8)
 [station] capture 9: validated Gus Kim (seq 9)

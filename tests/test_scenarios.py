@@ -179,3 +179,20 @@ def test_every_mailed_entry_resolves_to_its_capture(run: Run) -> None:
 
     rows = run.conn.execute("SELECT capture_id FROM mailed_log WHERE batch_id = 'S2'").fetchall()
     assert len(rows) == 30 and all(r["capture_id"] is not None for r in rows)
+
+
+def test_s2_on_recorded_readings_opens_the_named_envelope_first() -> None:
+    from sealcheck.adapters.engines import APPROVED_ENGINES, RecordedReader, ResponseStore
+    from sealcheck.main import EVALSET_DIR, RESPONSES_DIR
+    from sealcheck.models import EngineConfig
+    from sealcheck.scenarios import crop_reader
+
+    reader = crop_reader(
+        RecordedReader(ResponseStore(RESPONSES_DIR), EngineConfig.OCR_THEN_LLM), EVALSET_DIR
+    )
+    with Run(reader=reader, approved=APPROVED_ENGINES) as run:
+        facts = s2_double_insertion_recovered(run)
+        opened = [line for line in run.lines if line.startswith("[assistant] opening")]
+
+    assert opened == ["[assistant] opening capture 18, named in the gap message"]
+    assert facts["dispatched"]

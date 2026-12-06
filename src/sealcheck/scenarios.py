@@ -208,12 +208,14 @@ def _double_insertion(run: Run, batch_id: str, *, recover: bool) -> dict[str, An
             i += 2
             continue
         run.insert(batch_id, [letters[i]])
-        prompted = any("SEQUENCE_GAP" in line and "(seq 19)" in line for line in run.lines)
-        if recover and prompted and run.station.open_recovery(batch_id) is None and not opened:
-            run.say(
-                f"[assistant] checking the windows named in the gap; opening capture {concealing}"
-            )
-            run.recover(batch_id, concealing)
+        gap = run.station.order_state(batch_id).gaps.get(19)
+        if recover and gap is not None and gap.is_open and not opened:
+            # The assistant opens the envelopes the gap message names, in order, until the
+            # missing letter turns up.
+            for capture_no in gap.suspects:
+                run.say(f"[assistant] opening capture {capture_no}, named in the gap message")
+                if any(letter.entry.seq == 19 for letter in run.recover(batch_id, capture_no)):
+                    break
             opened = True
         i += 1
     return {"entries": entries, "concealing": concealing}

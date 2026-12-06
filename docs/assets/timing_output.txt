@@ -1,0 +1,6 @@
+NFR-14 reconciliation, 250 items (limit 60 s): 0.007 s
+NFR-14 regeneration after recovery (limit 30 s): 0.007 s
+NFR-15 log query across 300 log entries (limit 5 s): 0.001 s
+  query for 'Hana Nguyen' returned 1 entry
+NFR-15 log query, name not in any batch (limit 5 s): 0.001 s
+  returned 0 entries (not_found)

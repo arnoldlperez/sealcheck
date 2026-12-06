@@ -91,7 +91,9 @@ def analyze_order(
     sign = 1 if state.direction is Direction.ASCENDING else -1
     accounted: set[int] = set()
     furthest: int | None = None  # h, in direction terms
-    previous_capture: int | None = None
+    # Captures since (and including) the last validated one: the envelopes a skipped letter
+    # can hide in, including any exception items between the two neighbors (CH-15).
+    since_validated: list[int] = []
 
     for placement in placements:
         if placement.seq is not None:
@@ -106,13 +108,14 @@ def analyze_order(
                         state, placement.capture_no, furthest - position, slip_limit, slip_window
                     )
                 else:
-                    _raise_gaps(
-                        state, placement, previous_capture, furthest, sign, expected_seqs, accounted
-                    )
+                    window = (*since_validated, placement.capture_no)
+                    _raise_gaps(state, placement, window, furthest, sign, expected_seqs, accounted)
                     furthest = position
+                since_validated = [placement.capture_no]
+        elif not placement.is_recovery:
+            since_validated.append(placement.capture_no)  # an exception item, no sequence yet
         if not state.late and not state.open_gaps:
             state.last_in_order = placement.capture_no
-        previous_capture = placement.capture_no
     return state
 
 
@@ -133,7 +136,7 @@ def _record_late(
 def _raise_gaps(
     state: OrderState,
     placement: Placement,
-    previous_capture: int | None,
+    window: tuple[int, ...],
     furthest: int | None,
     sign: int,
     expected_seqs: Collection[int],
@@ -143,7 +146,7 @@ def _raise_gaps(
     position = sign * placement.seq
     suspects: tuple[int, ...] = ()
     if state.disturbed_at is None:
-        suspects = tuple(c for c in (previous_capture, placement.capture_no) if c is not None)
+        suspects = window
     skipped = sorted(
         (s for s in expected_seqs if s not in accounted and s not in state.gaps),
         key=lambda s: sign * s,

@@ -93,3 +93,11 @@ def test_last_in_order_point_is_the_last_gap_free_capture_before_the_first_late_
     state = _run([1, 2, 3, 4, 6, 5, 9, 7, 8, 10])
 
     assert state.last_in_order == 4
+
+
+def test_gap_suspects_span_back_over_an_exception_to_the_last_validated_capture() -> None:
+    # Letter 19 hides in capture 18; letter 20 at capture 19 is an exception (no sequence),
+    # so the gap fires at capture 20 and must still name capture 18 (CH-15).
+    state = _run([*range(1, 19), None, 21])
+
+    assert state.gaps[19].suspects == (18, 19, 20)

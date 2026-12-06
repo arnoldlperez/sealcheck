@@ -22,9 +22,9 @@
 [station] capture 18: validated Hana Romero (seq 18)
 [station] capture 19: EXCEPTION UNREADABLE - shown to the assistant
 [station] capture 20: validated Dana Moreau (seq 21)
-[station] SEQUENCE_GAP: Amara Castillo (seq 19) missing; check capture 19 (unbanded envelopes, envelope 19; window: Jos& Lindqvist) and capture 20 (unbanded envelopes, envelope 20; window: Dana Moreau)
-[station] SEQUENCE_GAP: José Lindqvist (seq 20) missing; check capture 19 (unbanded envelopes, envelope 19; window: Jos& Lindqvist) and capture 20 (unbanded envelopes, envelope 20; window: Dana Moreau)
-[assistant] checking the windows named in the gap; opening capture 18
+[station] SEQUENCE_GAP: Amara Castillo (seq 19) missing; check capture 18 (unbanded envelopes, envelope 18; window: Hana Romero) and capture 19 (unbanded envelopes, envelope 19; window: Jos& Lindqvist) and capture 20 (unbanded envelopes, envelope 20; window: Dana Moreau)
+[station] SEQUENCE_GAP: José Lindqvist (seq 20) missing; check capture 18 (unbanded envelopes, envelope 18; window: Hana Romero) and capture 19 (unbanded envelopes, envelope 19; window: Jos& Lindqvist) and capture 20 (unbanded envelopes, envelope 20; window: Dana Moreau)
+[assistant] opening capture 18, named in the gap message
 [station] capture 18: opened by assistant.demo; re-insert each letter found inside
 [station] capture 21: validated Hana Romero (seq 18)
 [station] capture 22: validated Amara Castillo (seq 19)
