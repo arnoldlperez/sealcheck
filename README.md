@@ -2,7 +2,9 @@
 
 Station-side verification for outbound admissions letters. A CEN 4010 (Principles of Software Engineering, FAU) Final Project prototype.
 
-> **Status:** in development (Nov 29 – Dec 6, 2026). Sections marked *TBD* are filled in as each build step lands.
+> **Status:** complete prototype, submitted December 6, 2026. All six acceptance scenarios pass; 199 tests; runs offline with no API key.
+>
+> **Result:** on 120 synthetic captures, OCR alone failed 58.6% of degraded (skewed, folded, glare) captures; with Gemini as a fallback, 4.6%. No letter was validated to the wrong recipient, and every hidden letter was named. OCR-first with Gemini fallback is selected ([evaluation](docs/eval_results.md), [model card](docs/model_card.md)).
 
 ## Purpose
 
@@ -111,6 +113,13 @@ See [docs/ai-use-log.md](docs/ai-use-log.md).
 - Designed but not built, because these need a physical station or a production environment: live camera capture and insertion trigger, station timing (NFR-12/13), offline queueing (NFR-23), station ergonomics (NFR-25), automatic image deletion (NFR-02), and encryption at rest (NFR-05).
 - The station and supervisor views are command-line output, not the server-rendered pages in the design (report CH-14).
 - Roles are passed as a parameter and checked (only a supervisor may decide dispatch), but there is no login or authentication.
+- Reconciliation is regenerated when requested, not automatically after each resolution (FR-16).
+- The evaluation uses synthetic, printed letters in one font, recorded once per engine. The renderer's font has no glyph for "é", so one letter per batch is unreadable to both engines; this is reported in [docs/eval_results.md](docs/eval_results.md).
+- Response times were measured once on a laptop and the Gemini free tier, not at a station.
+
+## Evidence
+
+Saved command output, regenerated from the commands above: [demo, S1-S6](docs/assets/demo_output.txt), [S2 on recorded readings](docs/assets/demo_s2_recorded.txt), [evaluation](docs/eval_results.md) and its [raw numbers](docs/assets/eval_results.json), and [timing](docs/assets/timing_output.txt) (`uv run python scripts/timing.py`, NFR-14/NFR-15).
 
 ## Repository
 
