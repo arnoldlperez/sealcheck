@@ -14,7 +14,7 @@ SealCheck reads the address block of each letter as it goes into its envelope. I
 
 ## Architecture summary
 
-Components follow the Solution Design Report §6–7 ([diagram source](docs/architecture.mmd); extraction details in the [model card](docs/model_card.md)). Pure rules live in `core/` and take data in and out; storage and orchestration live in `adapters/`.
+Components follow the Solution Design Report §4 (architecture) and §7 (design) ([diagram source](docs/architecture.mmd); extraction details in the [model card](docs/model_card.md)). Pure rules live in `core/` and take data in and out; storage and orchestration live in `adapters/`.
 
 | Component | Code | Status |
 |---|---|---|
@@ -122,6 +122,10 @@ See [docs/ai-use-log.md](docs/ai-use-log.md).
 ## Evidence
 
 Saved command output, regenerated from the commands above: [demo, S1-S6](docs/assets/demo_output.txt), [S2 on recorded readings](docs/assets/demo_s2_recorded.txt), [evaluation](docs/eval_results.md) and its [raw numbers](docs/assets/eval_results.json), and [timing](docs/assets/timing_output.txt) (`uv run python scripts/timing.py`, NFR-14/NFR-15).
+
+## Contributing, security and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the checks CI runs, and the data rules (synthetic data only, no secrets, frozen evaluation set). Security notes are in [SECURITY.md](SECURITY.md). Released under the [MIT License](LICENSE).
 
 ## Repository
 

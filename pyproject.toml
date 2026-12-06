@@ -3,13 +3,11 @@ name = "sealcheck"
 version = "0.1.0"
 description = "Station-side verification for outbound admissions letters (CEN 4010 Final Project prototype)"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Arnold Perez" }]
 requires-python = ">=3.13"
 dependencies = [
-    "fastapi>=0.115",
-    "uvicorn>=0.30",
-    "jinja2>=3.1",
-    "python-multipart>=0.0.9",
     "pillow>=10.4",
     "pytesseract>=0.3.13",
     "google-genai>=1.0",
@@ -25,7 +23,6 @@ dev = [
     "mypy>=1.11",
     "pytest>=8.3",
     "pytest-cov>=5.0",
-    "httpx>=0.27",
 ]
 
 [build-system]
