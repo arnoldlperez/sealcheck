@@ -82,29 +82,8 @@ class Reconciler:
         """Compute and store a new reconciliation version (FR-11, FR-16, FR-18)."""
         if self._station.open_recovery(batch_id) is not None:
             raise StationError("a recovery is still open")
-        batch = self._batches.get(batch_id)
-        entries = self._batches.expected_entries(batch_id)
-        accounted = self._station.accounted_refs(batch_id)
-        outstanding = [e for e in entries if e.applicant_ref not in accounted]
-        order = self._station.order_state(batch_id)
-        suspects = suspects_for(
-            outstanding,
-            self._station.placements(batch_id),
-            order,
-            has_sequence=batch.has_sequence,
-            sealed=self._station.sealed(batch_id),
-        )
         latest = self.latest(batch_id)
-        recon = Reconciliation(
-            batch_id=batch_id,
-            version=1 if latest is None else latest.version + 1,
-            list_version=batch.list_version,
-            accounted=tuple(sorted(accounted)),
-            outstanding=tuple(e.applicant_ref for e in outstanding),
-            suspects=tuple(suspects),
-            open_exceptions=tuple(self._station.open_exceptions(batch_id)),
-            order_disturbed_at=order.disturbed_at,
-        )
+        recon = self._compute(batch_id, 1 if latest is None else latest.version + 1)
         self._batches.set_state(batch_id, BatchState.RECONCILED, user)
         with self._conn:
             self._conn.execute(
@@ -119,6 +98,34 @@ class Reconciler:
                 ),
             )
         return recon
+
+    def _compute(self, batch_id: str, version: int) -> Reconciliation:
+        batch = self._batches.get(batch_id)
+        entries = self._batches.expected_entries(batch_id)
+        accounted = self._station.accounted_refs(batch_id)
+        outstanding = [e for e in entries if e.applicant_ref not in accounted]
+        order = self._station.order_state(batch_id)
+        suspects = suspects_for(
+            outstanding,
+            self._station.placements(batch_id),
+            order,
+            has_sequence=batch.has_sequence,
+            sealed=self._station.sealed(batch_id),
+        )
+        return Reconciliation(
+            batch_id=batch_id,
+            version=version,
+            list_version=batch.list_version,
+            accounted=tuple(sorted(accounted)),
+            outstanding=tuple(e.applicant_ref for e in outstanding),
+            suspects=tuple(suspects),
+            open_exceptions=tuple(self._station.open_exceptions(batch_id)),
+            order_disturbed_at=order.disturbed_at,
+        )
+
+    def _snapshot(self, batch_id: str) -> tuple[Any, ...]:
+        """What a reconciliation computed now would contain, to detect a stale version."""
+        return _comparable(self._compute(batch_id, 0))
 
     def latest(self, batch_id: str) -> Reconciliation | None:
         row = self._conn.execute(
@@ -157,6 +164,14 @@ class Reconciler:
         latest = self.latest(batch_id)
         if latest is None or recon_version != latest.version:
             raise StationError(f"reconciliation v{recon_version} is not the latest; reload it")
+        if self._batches.state(batch_id) not in (BatchState.RECONCILED, BatchState.HELD):
+            raise StationError(
+                f"batch {batch_id} is {self._batches.state(batch_id)}; no decision is due"
+            )
+        if self._station.open_recovery(batch_id) is not None:
+            raise StationError("a recovery is still open")
+        if self._snapshot(batch_id) != _comparable(latest):
+            raise StationError(f"the batch changed after v{latest.version}; reconcile again")
         if decision is Decision.HOLD:
             self._batches.set_state(batch_id, BatchState.HELD, user)
             self._record(batch_id, latest, decision, user, reason, covered={})
@@ -190,6 +205,12 @@ class Reconciler:
             raise StationError(f"{applicant_ref} is not outstanding")
         if not reason.strip():
             raise StationError("record why the original is not available")
+        already = self._conn.execute(
+            "SELECT 1 FROM mailed_log WHERE batch_id = ? AND applicant_ref = ? AND outcome = ?",
+            (batch_id, applicant_ref, "reprinted"),
+        ).fetchone()
+        if already:
+            raise StationError(f"{applicant_ref} has already been reprinted")
         self._record(
             batch_id, latest, Decision.REPRINT, user, reason, covered={"entries": [applicant_ref]}
         )
@@ -353,6 +374,11 @@ class Reconciler:
         return {
             r["matched_entry"] for r in rows if r["capture_no"] in wanted and r["matched_entry"]
         }
+
+
+def _comparable(recon: Reconciliation) -> tuple[Any, ...]:
+    suspects = tuple((s.applicant_ref, str(s.case), tuple(s.captures)) for s in recon.suspects)
+    return (recon.accounted, recon.outstanding, suspects, recon.open_exceptions)
 
 
 def _require_supervisor(role: str) -> None:

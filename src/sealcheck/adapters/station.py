@@ -19,8 +19,8 @@ from sealcheck.adapters.db import Clock, utc_now
 from sealcheck.adapters.ledger import ItemLedger
 from sealcheck.core.locator import Location, TrayEnvelope, due_for_banding, locate
 from sealcheck.core.order import OrderState, Placement, analyze_order
-from sealcheck.core.validation import Candidate, EngineId, validate
-from sealcheck.errors import StationError
+from sealcheck.core.validation import Candidate, EngineId, Verdict, validate
+from sealcheck.errors import EngineError, StationError
 from sealcheck.models import Actor, BatchState, ExceptionType, ExpectedEntry, ItemStatus
 
 CORRECTION_ENGINE: EngineId = ("assistant-correction", "-", "-")
@@ -100,18 +100,24 @@ class Station:
             raise StationError("submit needs at least one candidate")
         before = self.order_state(batch_id)
         capture_id = self._capture_id(batch_id, capture_no)
+        if self._conn.execute("SELECT 1 FROM item WHERE capture_id = ?", (capture_id,)).fetchone():
+            raise StationError(f"capture {capture_no} has already been submitted")
         item_id = self._ledger.open_item(capture_id, self._rules)
         entries = self._batches.expected_entries(batch_id)
         accounted = self.accounted_refs(batch_id)
-        verdict = None
-        for candidate in itertools.chain([first], pending):
-            verdict = validate(
-                candidate, entries, accounted, self._config.approved_engines, traceable=True
-            )
-            self._store_candidate(capture_id, candidate, verdict.failed)
-            if verdict.is_valid:
-                break
-        assert verdict is not None  # noqa: S101 - there was a first candidate
+        verdict = Verdict(None, ExceptionType.ENGINE_TIMEOUT)
+        try:
+            for candidate in itertools.chain([first], pending):
+                verdict = validate(
+                    candidate, entries, accounted, self._config.approved_engines, traceable=True
+                )
+                self._store_candidate(capture_id, candidate, verdict.failed)
+                if verdict.is_valid:
+                    break
+        except EngineError:
+            # The engine failed outright (I3: provider unavailable). The item becomes an
+            # exception the assistant can resolve, never a stuck candidate or a pass.
+            verdict = Verdict(None, ExceptionType.ENGINE_TIMEOUT)
         if verdict.is_valid and verdict.entry is not None:
             self._ledger.transition(
                 item_id,
@@ -149,7 +155,8 @@ class Station:
             corrected["zip5"],
             legible=True,
         )
-        accounted = self.accounted_refs(batch_id)
+        own_match = self._ledger.get(item).matched_entry  # re-correcting must not be a DUPLICATE
+        accounted = self.accounted_refs(batch_id) - {own_match}
         verdict = validate(
             candidate,
             self._batches.expected_entries(batch_id),
@@ -160,9 +167,15 @@ class Station:
         if not verdict.is_valid or verdict.entry is None:
             raise StationError(f"the corrected values still fail: {verdict.failed}")
         diffs = {f: (values[f], v) for f, v in changes.items() if values.get(f) != v}
+        action = "corrected"
+        if not diffs:
+            # The reading was right but failed for another reason (a timeout, a low OCR
+            # confidence): the assistant confirms each value, recorded with original == new.
+            diffs = {f: (values[f], values[f]) for f in values}
+            action = "confirmed"
         self._ledger.correct(item, user, diffs, matched_entry=verdict.entry.applicant_ref)
         return [
-            f"capture {capture_no}: corrected by {user.name} -> {_who(verdict.entry)}",
+            f"capture {capture_no}: {action} by {user.name} -> {_who(verdict.entry)}",
             *self._order_messages(batch_id, before),
         ]
 
@@ -234,12 +247,12 @@ class Station:
         """FR-15: the assistant declares the batch complete. Refused during a recovery."""
         if self.open_recovery(batch_id) is not None:
             raise StationError("a recovery is still open")
+        self._batches.set_state(batch_id, BatchState.COMPLETION_DECLARED, user)  # checks first
         with self._conn:
             self._conn.execute(
                 "UPDATE batch SET completed_by = ?, completed_at = ? WHERE batch_id = ?",
                 (user.name, self._clock().isoformat(), batch_id),
             )
-        self._batches.set_state(batch_id, BatchState.COMPLETION_DECLARED, user)
         return [f"batch {batch_id}: completion declared by {user.name}"]
 
     # ---- shared read models --------------------------------------------------------------
@@ -286,7 +299,9 @@ class Station:
             " WHERE c.batch_id = ? AND i.status IN (?, ?)",
             (batch_id, *_ACCOUNTED),
         ).fetchall()
-        return {r["matched_entry"] for r in rows}
+        # A match against an earlier list version does not account for the current list.
+        current = {e.applicant_ref for e in self._batches.expected_entries(batch_id)}
+        return {r["matched_entry"] for r in rows} & current
 
     def open_exceptions(self, batch_id: str) -> list[int]:
         rows = self._conn.execute(

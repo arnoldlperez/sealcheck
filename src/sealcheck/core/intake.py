@@ -121,7 +121,7 @@ def _parse_row(row: dict[str, str], has_sequence: bool) -> tuple[ExpectedEntry |
     seq: int | None = None
     if has_sequence:
         raw_seq = row.get(SEQ_COLUMN, "")
-        if raw_seq.isdigit() and int(raw_seq) >= 1:
+        if raw_seq.isascii() and raw_seq.isdigit() and int(raw_seq) >= 1:
             seq = int(raw_seq)
         else:
             problems.append(f"seq {raw_seq!r} is not a whole number of 1 or more")

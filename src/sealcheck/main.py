@@ -11,7 +11,6 @@ import sys
 from sealcheck import __version__
 from sealcheck.adapters.engines import (
     APPROVED_ENGINES,
-    OCR_ID,
     Engine,
     GeminiEngine,
     RecordedReader,
@@ -95,8 +94,6 @@ def record_readings(which: str) -> int:
     engines: list[Engine] = []
     if which in ("ocr", "both"):
         ocr = TesseractEngine(settings.tesseract_cmd)
-        if ocr.engine_id != OCR_ID:
-            print(f"warning: {ocr.engine_id} is not the approved OCR engine {OCR_ID}")
         engines.append(ocr)
     if which in ("llm", "both"):
         if not settings.gemini_api_key:
@@ -104,6 +101,11 @@ def record_readings(which: str) -> int:
             return 1
         engines.append(GeminiEngine(settings.gemini_api_key, settings.llm_model))
     for engine in engines:
+        if engine.engine_id not in APPROVED_ENGINES:
+            # NFR-17: readings from an unapproved engine could never validate, and replay
+            # would not find them. Approving a new engine is a design change, not a setting.
+            print(f"refused: {engine.engine_id} is not on the approved list", file=sys.stderr)
+            return 1
         missing = [r for r in records if store.get(engine.engine_id, r.sha256) is None]
         print(f"{engine.engine_id[0]}: recording {len(missing)} of {len(records)} crops")
         for i, r in enumerate(missing, start=1):
