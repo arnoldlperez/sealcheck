@@ -121,7 +121,7 @@ See [docs/ai-use-log.md](docs/ai-use-log.md).
 
 ## Evidence
 
-Saved command output, regenerated from the commands above: [demo, S1-S6](docs/assets/demo_output.txt), [S2 on recorded readings](docs/assets/demo_s2_recorded.txt), [evaluation](docs/eval_results.md) and its [raw numbers](docs/assets/eval_results.json), and [timing](docs/assets/timing_output.txt) (`uv run python scripts/timing.py`, NFR-14/NFR-15).
+The final Solution Design Report: [docs/SealCheck_Final_Report.pdf](docs/SealCheck_Final_Report.pdf). Saved command output, regenerated from the commands above: [demo, S1-S6](docs/assets/demo_output.txt), [S2 on recorded readings](docs/assets/demo_s2_recorded.txt), [evaluation](docs/eval_results.md) and its [raw numbers](docs/assets/eval_results.json), and [timing](docs/assets/timing_output.txt) (`uv run python scripts/timing.py`, NFR-14/NFR-15).
 
 ## Contributing, security and license
 
