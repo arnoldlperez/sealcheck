@@ -12,7 +12,7 @@ SealCheck reads the address block of each letter as it goes into its envelope. I
 
 ## Architecture summary
 
-Components follow the Solution Design Report §6–7. Pure rules live in `core/` and take data in and out; storage and orchestration live in `adapters/`.
+Components follow the Solution Design Report §6–7 ([diagram source](docs/architecture.mmd); extraction details in the [model card](docs/model_card.md)). Pure rules live in `core/` and take data in and out; storage and orchestration live in `adapters/`.
 
 | Component | Code | Status |
 |---|---|---|

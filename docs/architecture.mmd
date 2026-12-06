@@ -1,0 +1,16 @@
+%% SealCheck components and interfaces (report §6-7). Paths are the modules that implement each.
+flowchart LR
+    ADM([Admissions]) -- "I1 recipient list" --> C1["C1 Batch Intake<br/>core/intake.py, adapters/batches.py"]
+    C2["C2 Capture Agent + C3 Capture Store<br/>render.py, adapters/station.py"] -- "I3 crop" --> C4["C4 Extraction<br/>adapters/engines.py"]
+    C4 -- "OCR" --> TES[[Tesseract]]
+    C4 -. "fallback, crop only" .-> GEM[[Gemini API]]
+    C4 -- "I4 candidates" --> C6["C6 Validation Rules<br/>core/validation.py, core/order.py"]
+    C1 --> C6
+    C6 -- "status" --> C5["C5 Item Ledger<br/>adapters/ledger.py"]
+    C6 -- "I5 gaps, ORDER_DISTURBED, locations" --> C7["C7 Station Exception View<br/>sealcheck demo (CLI)"]
+    C7 -- "I5 correct, set aside, open suspect" --> C6
+    C5 --> C8["C8 Reconciliation + Log<br/>core/suspects.py, adapters/reconcile.py"]
+    C8 -- "I6 reconciliation vN" --> C9["C9 Dispatch Workbench<br/>core/gate.py (CP3)"]
+    C9 -- "I7 decision" --> C8
+    INQ([Inquiry]) -- "I8 log query" --> C8
+    C5 & C8 & C9 --> C10[("C10 Audit Trail<br/>append-only")]
