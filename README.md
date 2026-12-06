@@ -8,7 +8,7 @@ Station-side verification for outbound admissions letters. A CEN 4010 (Principle
 
 ## Purpose
 
-An admissions office mails thousands of decision letters in window envelopes, folded and stuffed by hand. If two sheets are folded together, one applicant's letter ends up sealed inside another applicant's envelope. That discloses a decision to the wrong person, and the intended applicant never receives it. Today nothing records what went into which envelope.
+An admissions office mails personalized letters (decision letters, and the cover letter in each admitted student's packet) in window envelopes, folded and stuffed by hand, about 30 to 200 a day. If two sheets are folded together, one applicant's letter ends up sealed inside another applicant's envelope. The wrong person receives another applicant's name, address and admission, and the intended applicant never receives their letter. When the author worked in this mailroom in 2017, nothing recorded what went into which envelope.
 
 SealCheck reads the address block of each letter as it goes into its envelope. It checks each letter against the expected recipient list and reconciles the batch before it leaves the building. When a letter is missing, it names the envelope that most likely hides it, so the original can be recovered instead of reprinted. A supervisor makes the dispatch decision; the system never mails anything on its own.
 
@@ -113,6 +113,8 @@ See [docs/ai-use-log.md](docs/ai-use-log.md).
 - Designed but not built, because these need a physical station or a production environment: live camera capture and insertion trigger, station timing (NFR-12/13), offline queueing (NFR-23), station ergonomics (NFR-25), automatic image deletion (NFR-02), and encryption at rest (NFR-05).
 - The station and supervisor views are command-line output, not the server-rendered pages in the design (report CH-14).
 - Roles are passed as a parameter and checked (only a supervisor may decide dispatch), but there is no login or authentication.
+- The station shows each suspect's bundle, position and expected window name, but has no action to record a window-name mismatch (FR-21).
+- All interfaces are Python calls; the HTTP layer in the design was not built.
 - Reconciliation is regenerated when requested, not automatically after each resolution (FR-16).
 - The evaluation uses synthetic, printed letters in one font, recorded once per engine. The renderer's font has no glyph for "é", so one letter per batch is unreadable to both engines; this is reported in [docs/eval_results.md](docs/eval_results.md).
 - Response times were measured once on a laptop and the Gemini free tier, not at a station.
