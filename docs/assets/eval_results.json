@@ -1,0 +1,208 @@
+{
+ "cells": [
+  {
+   "config": "ocr",
+   "variant": "clean",
+   "items": 29,
+   "exceptions": 1,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 29,
+   "llm_reads": 0,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "ocr",
+   "variant": "skew",
+   "items": 29,
+   "exceptions": 22,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 29,
+   "llm_reads": 0,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "ocr",
+   "variant": "fold",
+   "items": 29,
+   "exceptions": 11,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 29,
+   "llm_reads": 0,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "ocr",
+   "variant": "glare",
+   "items": 29,
+   "exceptions": 18,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 29,
+   "llm_reads": 0,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "llm",
+   "variant": "clean",
+   "items": 29,
+   "exceptions": 1,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 0,
+   "llm_reads": 29,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "llm",
+   "variant": "skew",
+   "items": 29,
+   "exceptions": 1,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 0,
+   "llm_reads": 29,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "llm",
+   "variant": "fold",
+   "items": 29,
+   "exceptions": 1,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 0,
+   "llm_reads": 29,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "llm",
+   "variant": "glare",
+   "items": 29,
+   "exceptions": 1,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 0,
+   "llm_reads": 29,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "ocr_then_llm",
+   "variant": "clean",
+   "items": 29,
+   "exceptions": 1,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 29,
+   "llm_reads": 1,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "ocr_then_llm",
+   "variant": "skew",
+   "items": 29,
+   "exceptions": 1,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 29,
+   "llm_reads": 22,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "ocr_then_llm",
+   "variant": "fold",
+   "items": 29,
+   "exceptions": 1,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 29,
+   "llm_reads": 11,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  },
+  {
+   "config": "ocr_then_llm",
+   "variant": "glare",
+   "items": 29,
+   "exceptions": 1,
+   "wrong_recipient": 0,
+   "absence_named": true,
+   "ocr_reads": 29,
+   "llm_reads": 18,
+   "defect_items": 1,
+   "defect_exceptions": 1
+  }
+ ],
+ "results": [
+  {
+   "config": "ocr",
+   "items": 116,
+   "exception_rate": 0.4482758620689655,
+   "clean_rate": 0.034482758620689655,
+   "degraded_rate": 0.5862068965517241,
+   "wrong_recipient": 0,
+   "absences_named": "4/4",
+   "llm_reads": 0,
+   "eligible": true,
+   "rate_without_defect": 0.42857142857142855
+  },
+  {
+   "config": "llm",
+   "items": 116,
+   "exception_rate": 0.034482758620689655,
+   "clean_rate": 0.034482758620689655,
+   "degraded_rate": 0.034482758620689655,
+   "wrong_recipient": 0,
+   "absences_named": "4/4",
+   "llm_reads": 116,
+   "eligible": true,
+   "rate_without_defect": 0.0
+  },
+  {
+   "config": "ocr_then_llm",
+   "items": 116,
+   "exception_rate": 0.034482758620689655,
+   "clean_rate": 0.034482758620689655,
+   "degraded_rate": 0.034482758620689655,
+   "wrong_recipient": 0,
+   "absences_named": "4/4",
+   "llm_reads": 52,
+   "eligible": true,
+   "rate_without_defect": 0.0
+  }
+ ],
+ "selected": "ocr_then_llm",
+ "notes": [
+  "ocr_then_llm ties with llm at 3.4%; it sends fewer crops to the external model (52 vs 116)",
+  "ocr_then_llm lowers degraded exceptions by 55.2% versus OCR alone (margin 5%), so the vision LLM is retained",
+  "ocr_then_llm has the lowest exception rate among eligible configurations (3.4%)"
+ ],
+ "latency": {
+  "tesseract": {
+   "calls": 120,
+   "median_s": 0.11,
+   "max_s": 0.15,
+   "over_budget": 0,
+   "budget_s": 1.0
+  },
+  "gemini": {
+   "calls": 120,
+   "median_s": 1.37,
+   "max_s": 12.99,
+   "over_budget": 1,
+   "budget_s": 4.0
+  }
+ }
+}

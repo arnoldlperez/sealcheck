@@ -1,0 +1,47 @@
+
+=== S2: the gap names the two neighbors, the suspect is opened mid-batch, the batch clears.
+    (extraction: recorded ocr_then_llm readings of the frozen clean crops)
+[admissions] batch S2: 30 recipients, with sequence numbers
+[station] capture 1: validated Eli Patel (seq 1)
+[station] capture 2: validated Rosa Kim (seq 2)
+[station] capture 3: validated Jada Osei (seq 3)
+[station] capture 4: validated Ben Romero (seq 4)
+[station] capture 5: validated Ximena Tanaka (seq 5)
+[station] capture 6: validated Hana Tanaka (seq 6)
+[station] capture 7: validated Wen Haddad (seq 7)
+[station] capture 8: validated Luis Tanaka (seq 8)
+[station] capture 9: validated Eli Moreau (seq 9)
+[station] capture 10: validated Priya Patel (seq 10)
+[station] capture 11: validated Chen Ibarra (seq 11)
+[station] capture 12: validated Nia Romero (seq 12)
+[station] capture 13: validated Eli Vasquez (seq 13)
+[station] capture 14: validated Chen Brennan (seq 14)
+[station] capture 15: validated Eli Castillo (seq 15)
+[station] capture 16: validated Yusuf Kowalski (seq 16)
+[station] capture 17: validated Rosa Abebe (seq 17)
+[station] capture 18: validated Hana Romero (seq 18)
+[station] capture 19: EXCEPTION UNREADABLE - shown to the assistant
+[station] capture 20: validated Dana Moreau (seq 21)
+[station] SEQUENCE_GAP: Amara Castillo (seq 19) missing; check capture 19 (unbanded envelopes, envelope 19; window: Jos& Lindqvist) and capture 20 (unbanded envelopes, envelope 20; window: Dana Moreau)
+[station] SEQUENCE_GAP: José Lindqvist (seq 20) missing; check capture 19 (unbanded envelopes, envelope 19; window: Jos& Lindqvist) and capture 20 (unbanded envelopes, envelope 20; window: Dana Moreau)
+[assistant] checking the windows named in the gap; opening capture 18
+[station] capture 18: opened by assistant.demo; re-insert each letter found inside
+[station] capture 21: validated Hana Romero (seq 18)
+[station] capture 22: validated Amara Castillo (seq 19)
+[station] gap closed: Amara Castillo (seq 19) (capture 22)
+[station] recovery of capture 18 done (assistant.demo)
+[station] capture 23: validated Yusuf Tanaka (seq 22)
+[station] capture 24: validated Vic Haddad (seq 23)
+[station] capture 25: validated Gus Patel (seq 24)
+[station] capture 26: validated Nia Novak (seq 25)
+[station] PROMPT: band 25 envelopes (captures 1-26)
+[station] bundle 1 banded: 25 envelopes, captures 1-26
+[station] capture 27: validated Rosa Silva (seq 26)
+[station] capture 28: validated Marco Kowalski (seq 27)
+[station] capture 29: validated Yusuf Novak (seq 28)
+[station] capture 30: validated Kofi Kowalski (seq 29)
+[station] capture 31: validated Hana Ferreira (seq 30)
+[station] capture 19: corrected by assistant.demo -> José Lindqvist (seq 20)
+[station] batch S2: completion declared by assistant.demo
+[reconciliation v1] list v1: 30 accounted, 0 outstanding, 0 open exception(s)
+[supervisor] batch S2 dispatched by supervisor.demo (CP3 passed, v1)

@@ -17,8 +17,8 @@ Components follow the Solution Design Report §6–7. Pure rules live in `core/`
 | Component | Code | Status |
 |---|---|---|
 | C1 Batch Intake | `core/intake.py`, `adapters/batches.py` | Built |
-| C2 Capture Agent, C3 Capture Store | `adapters/station.py` (`capture`) | Built for synthetic captures; crop rendering in progress |
-| C4 Extraction | — | In progress (Tesseract and Gemini with recorded responses) |
+| C2 Capture Agent, C3 Capture Store | `render.py` (synthetic crops), `adapters/station.py` (`capture`) | Built on synthetic crops; no camera |
+| C4 Extraction | `adapters/engines.py` | Built: Tesseract OCR and Gemini, recorded and replayed |
 | C5 Item Ledger | `adapters/ledger.py` | Built |
 | C6 Validation Rules | `core/normalize.py`, `core/validation.py`, `core/order.py`, `core/locator.py` | Built |
 | C7 Station Exception View | `adapters/station.py` actions, shown by `sealcheck demo` | Built as a command-line view (no web UI) |
@@ -59,7 +59,12 @@ uv run sealcheck demo        # all acceptance scenarios, S1-S6
 uv run sealcheck demo S2     # one scenario
 ```
 
-Each scenario runs on a fresh in-memory database and prints what the station and the supervisor see. Until the extraction engines land, captures are read by an *oracle* that returns each synthetic letter's ground truth; the output says so.
+Each scenario runs on a fresh in-memory database and prints what the station and the supervisor see. By default captures are read by an *oracle* that returns each synthetic letter's ground truth, so the control logic can be shown on its own. S2 and S5 can also run on the real crops through the recorded engines:
+
+```bash
+uv run sealcheck demo S2 --reader recorded                 # OCR first, Gemini fallback
+uv run sealcheck demo S2 --reader recorded --config ocr    # OCR alone
+```
 
 ## Test
 
@@ -84,7 +89,18 @@ Run `uv run sealcheck demo` and read each block. What to look for:
 
 ## Evaluation
 
-*TBD:* commands to reproduce the NFR-18 comparison (OCR only, LLM only, and OCR with LLM fallback) and the NFR-27 wrong-recipient count. By default the evaluation replays the recorded responses, so it reproduces the report's numbers exactly with no key. With a key, `--live` fetches and records any missing responses.
+```bash
+uv run sealcheck evaluate    # replays recorded readings; writes docs/eval_results.md
+```
+
+The evaluation runs the three extraction configurations (OCR only, Gemini only, OCR with Gemini fallback) on the frozen set: 30 synthetic recipients in four capture conditions (clean, skew, fold-offset, glare), 120 crops. For each configuration and condition it runs a 30-letter batch through the real station and reconciliation, with one letter hidden behind another. It reports exception rates, wrong-recipient validations (NFR-27), whether the hidden letter was named with the right envelope among its suspects, engine calls and response times, and then applies the NFR-18 selection rule. Results: [docs/eval_results.md](docs/eval_results.md).
+
+To re-record readings (needs Tesseract, and `GEMINI_API_KEY` for the model; recorded crops are skipped):
+
+```bash
+uv run sealcheck record --engines ocr    # local, free
+uv run sealcheck record --engines llm    # 120 Gemini calls, paced for the free tier
+```
 
 ## AI-assisted development record
 

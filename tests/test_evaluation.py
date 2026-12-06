@@ -56,3 +56,17 @@ def test_evaluation_runs_every_configuration_and_condition_from_recordings() -> 
     assert len(result["cells"]) == 12
     assert all(cell["items"] == 29 for cell in result["cells"])
     assert all(r["wrong_recipient"] == 0 for r in result["results"])  # NFR-27
+
+
+def test_tie_goes_to_the_configuration_with_fewer_external_calls() -> None:
+    cells = _cells("ocr", 1, 30) + _cells("llm", 1, 0) + _cells("ocr_then_llm", 1, 0)
+    cells = [
+        Cell(
+            c.config, c.variant, c.items, c.exceptions, 0, True, 29, 29 if c.config == "llm" else 10
+        )
+        for c in cells
+    ]
+
+    selected, notes = decide(summarize(cells))
+
+    assert selected == "ocr_then_llm" and any("ties with llm" in n for n in notes)

@@ -25,6 +25,10 @@ from sealcheck.scenarios import ASSISTANT, Run, crop_reader
 from sealcheck.synthetic import Letter, recipients
 
 HIDDEN_SEQ, CONCEALING_SEQ = 19, 18
+# Known defect in the frozen set: the renderer's font has no glyph for "é", so letter 20
+# ("José Lindqvist") shows an empty box in all four of its crops. Kept and documented
+# (decided Dec 5); rates are also reported without it.
+DEFECT_REFS = frozenset({"SYN-102-0020"})
 CLEAN_CEILING = 0.05  # NFR-18: exception rate on clean captures must not exceed 5%
 LLM_MARGIN = 0.05  # NFR-18: an LLM configuration must beat OCR by 5 points on degraded captures
 BUDGET_S = {"tesseract": 1.0, "gemini": 4.0}  # NFR-12 per-engine time budget
@@ -42,6 +46,8 @@ class Cell:
     absence_named: bool
     ocr_reads: int
     llm_reads: int
+    defect_items: int = 0
+    defect_exceptions: int = 0
 
 
 @dataclass(frozen=True)
@@ -55,6 +61,7 @@ class ConfigResult:
     absences_named: str
     llm_reads: int
     eligible: bool
+    rate_without_defect: float = 0.0
 
 
 def run_cell(store: ResponseStore, evalset_dir: Path, config: EngineConfig, variant: str) -> Cell:
@@ -89,6 +96,11 @@ def run_cell(store: ResponseStore, evalset_dir: Path, config: EngineConfig, vari
             variant=variant,
             items=len(rows),
             exceptions=sum(r["status"] == ItemStatus.EXCEPTION.value for r in rows),
+            defect_items=sum(truth[r["capture_no"]] in DEFECT_REFS for r in rows),
+            defect_exceptions=sum(
+                truth[r["capture_no"]] in DEFECT_REFS and r["status"] == ItemStatus.EXCEPTION.value
+                for r in rows
+            ),
             wrong_recipient=sum(
                 r["status"] in accepted and r["matched_entry"] != truth[r["capture_no"]]
                 for r in rows
@@ -118,6 +130,7 @@ def summarize(cells: list[Cell]) -> list[ConfigResult]:
                 absences_named=f"{named}/{len(mine)}",
                 llm_reads=sum(c.llm_reads for c in mine),
                 eligible=named == len(mine) and wrong == 0,
+                rate_without_defect=_rate_without_defect(mine),
             )
         )
     return results
@@ -142,7 +155,16 @@ def decide(results: list[ConfigResult]) -> tuple[str, list[str]]:
             )
     if not eligible:
         return "none", [*notes, "no configuration meets NFR-18; none can be released"]
-    best = min(eligible, key=lambda r: r.exception_rate)
+    # Tie-break (decided Dec 5): equal exception rates go to the configuration that sends fewer
+    # crops to the external model, for the same reasons NFR-18 prefers OCR (R4, per-call cost).
+    best = min(eligible, key=lambda r: (r.exception_rate, r.llm_reads))
+    tied = [r for r in eligible if r.exception_rate == best.exception_rate and r is not best]
+    if tied:
+        notes.append(
+            f"{best.config} ties with {', '.join(r.config for r in tied)} at "
+            f"{best.exception_rate:.1%}; it sends fewer crops to the external model "
+            f"({best.llm_reads} vs {', '.join(str(r.llm_reads) for r in tied)})"
+        )
     if best.config != EngineConfig.OCR.value:
         gain = ocr.degraded_rate - best.degraded_rate
         if gain < LLM_MARGIN and ocr in eligible:
@@ -194,6 +216,12 @@ def evaluate(store: ResponseStore, evalset_dir: Path) -> dict[str, Any]:
     }
 
 
+def _rate_without_defect(cells: list[Cell]) -> float:
+    items = sum(c.items - c.defect_items for c in cells)
+    exceptions = sum(c.exceptions - c.defect_exceptions for c in cells)
+    return exceptions / items if items else 0.0
+
+
 def _rate(cells: list[Cell]) -> float:
     items = sum(c.items for c in cells)
     return sum(c.exceptions for c in cells) / items if items else 0.0
@@ -237,6 +265,21 @@ def to_markdown(result: dict[str, Any]) -> str:
             f"| {c['wrong_recipient']} | {'yes' if c['absence_named'] else 'NO'} "
             f"| {c['ocr_reads']} | {c['llm_reads']} |"
         )
+    defects = sum(c["defect_exceptions"] for c in result["cells"])
+    lines += [
+        "",
+        "## Known defect in the evaluation set",
+        "",
+        f"{defects} of the exceptions above (one per batch) come from letter 20, "
+        '"José Lindqvist". The renderer\'s font has no glyph for "é", so all four of its '
+        "crops show an empty box in the name. Both engines refused the name instead of "
+        'guessing (OCR read "Jos", Gemini read "Jos&" and marked it illegible), which '
+        "is the designed outcome. The set was kept as frozen; rates without letter 20:",
+        "",
+        "| Configuration | Exception rate without letter 20 |",
+        "|---|---|",
+    ]
+    lines += [f"| {r['config']} | {r['rate_without_defect']:.1%} |" for r in result["results"]]
     lines += ["", "## NFR-18 decision", "", f"**Selected: `{result['selected']}`**", ""]
     lines += [f"- {note}" for note in result["notes"]]
     lines += [

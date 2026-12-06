@@ -1,0 +1,296 @@
+
+=== S1: every item validates; zero outstanding, zero suspects; dispatch passes CP3.
+    (extraction: oracle reader = synthetic ground truth)
+[admissions] batch S1: 30 recipients, with sequence numbers
+[station] capture 1: validated Sam Park (seq 1)
+[station] capture 2: validated Ben Patel (seq 2)
+[station] capture 3: validated Hana Mensah (seq 3)
+[station] capture 4: validated Omar Wu (seq 4)
+[station] capture 5: validated Chen Abebe (seq 5)
+[station] capture 6: validated Priya Vasquez (seq 6)
+[station] capture 7: validated Zoe Nguyen (seq 7)
+[station] capture 8: validated Nia Abebe (seq 8)
+[station] capture 9: validated Uma Osei (seq 9)
+[station] capture 10: validated Hana Ferreira (seq 10)
+[station] capture 11: validated Vic Ferreira (seq 11)
+[station] capture 12: validated Rosa Rivera (seq 12)
+[station] capture 13: validated Wen Lindqvist (seq 13)
+[station] capture 14: validated José Novak (seq 14)
+[station] capture 15: validated Ivan Wu (seq 15)
+[station] capture 16: validated Ximena Lindqvist (seq 16)
+[station] capture 17: validated Priya Tanaka (seq 17)
+[station] capture 18: validated Quinn Patel (seq 18)
+[station] capture 19: validated Ben Brennan (seq 19)
+[station] capture 20: validated Luis Abebe (seq 20)
+[station] capture 21: validated Zoe Duarte (seq 21)
+[station] capture 22: validated Ximena Castillo (seq 22)
+[station] capture 23: validated Eli Mensah (seq 23)
+[station] capture 24: validated Ben Castillo (seq 24)
+[station] capture 25: validated Ben Park (seq 25)
+[station] PROMPT: band 25 envelopes (captures 1-25)
+[station] bundle 1 banded: 25 envelopes, captures 1-25
+[station] capture 26: validated Ivan Novak (seq 26)
+[station] capture 27: validated Nia Rivera (seq 27)
+[station] capture 28: validated Dana Kowalski (seq 28)
+[station] capture 29: validated Uma Nguyen (seq 29)
+[station] capture 30: validated Sam Okafor (seq 30)
+[station] batch S1: completion declared by assistant.demo
+[reconciliation v1] list v1: 30 accounted, 0 outstanding, 0 open exception(s)
+[supervisor] batch S1 dispatched by supervisor.demo (CP3 passed, v1)
+
+=== S2: the gap names the two neighbors, the suspect is opened mid-batch, the batch clears.
+    (extraction: oracle reader = synthetic ground truth)
+[admissions] batch S2: 30 recipients, with sequence numbers
+[station] capture 1: validated Eli Patel (seq 1)
+[station] capture 2: validated Rosa Kim (seq 2)
+[station] capture 3: validated Jada Osei (seq 3)
+[station] capture 4: validated Ben Romero (seq 4)
+[station] capture 5: validated Ximena Tanaka (seq 5)
+[station] capture 6: validated Hana Tanaka (seq 6)
+[station] capture 7: validated Wen Haddad (seq 7)
+[station] capture 8: validated Luis Tanaka (seq 8)
+[station] capture 9: validated Eli Moreau (seq 9)
+[station] capture 10: validated Priya Patel (seq 10)
+[station] capture 11: validated Chen Ibarra (seq 11)
+[station] capture 12: validated Nia Romero (seq 12)
+[station] capture 13: validated Eli Vasquez (seq 13)
+[station] capture 14: validated Chen Brennan (seq 14)
+[station] capture 15: validated Eli Castillo (seq 15)
+[station] capture 16: validated Yusuf Kowalski (seq 16)
+[station] capture 17: validated Rosa Abebe (seq 17)
+[station] capture 18: validated Hana Romero (seq 18)
+[station] capture 19: validated José Lindqvist (seq 20)
+[station] SEQUENCE_GAP: Amara Castillo (seq 19) missing; check capture 18 (unbanded envelopes, envelope 18; window: Hana Romero) and capture 19 (unbanded envelopes, envelope 19; window: José Lindqvist)
+[assistant] checking the windows named in the gap; opening capture 18
+[station] capture 18: opened by assistant.demo; re-insert each letter found inside
+[station] capture 20: validated Hana Romero (seq 18)
+[station] capture 21: validated Amara Castillo (seq 19)
+[station] gap closed: Amara Castillo (seq 19) (capture 21)
+[station] recovery of capture 18 done (assistant.demo)
+[station] capture 22: validated Dana Moreau (seq 21)
+[station] capture 23: validated Yusuf Tanaka (seq 22)
+[station] capture 24: validated Vic Haddad (seq 23)
+[station] capture 25: validated Gus Patel (seq 24)
+[station] capture 26: validated Nia Novak (seq 25)
+[station] PROMPT: band 25 envelopes (captures 1-26)
+[station] bundle 1 banded: 25 envelopes, captures 1-26
+[station] capture 27: validated Rosa Silva (seq 26)
+[station] capture 28: validated Marco Kowalski (seq 27)
+[station] capture 29: validated Yusuf Novak (seq 28)
+[station] capture 30: validated Kofi Kowalski (seq 29)
+[station] capture 31: validated Hana Ferreira (seq 30)
+[station] batch S2: completion declared by assistant.demo
+[reconciliation v1] list v1: 30 accounted, 0 outstanding, 0 open exception(s)
+[supervisor] batch S2 dispatched by supervisor.demo (CP3 passed, v1)
+
+=== S3: a degraded capture becomes a named exception; the assistant's correction is kept.
+    (extraction: oracle reader = synthetic ground truth)
+[admissions] batch S3: 10 recipients, with sequence numbers
+[station] capture 1: validated Wen Abebe (seq 1)
+[station] capture 2: validated Ximena Rivera (seq 2)
+[station] capture 3: validated Mei Patel (seq 3)
+[station] capture 4: validated Eli Silva (seq 4)
+[station] capture 5: EXCEPTION UNREADABLE - shown to the assistant
+[station] capture 6: validated Jada Haddad (seq 6)
+[station] SEQUENCE_GAP: Hana Rivera (seq 5) missing; check capture 5 (unbanded envelopes, envelope 5; window: Hana Rivera) and capture 6 (unbanded envelopes, envelope 6; window: Jada Haddad)
+[station] capture 7: validated Vic Ferreira (seq 7)
+[station] capture 8: validated Hana Wu (seq 8)
+[station] capture 9: validated Gus Kim (seq 9)
+[station] capture 10: validated José Kowalski (seq 10)
+[station] capture 5: corrected by assistant.demo -> Hana Rivera (seq 5)
+[station] batch S3: completion declared by assistant.demo
+[reconciliation v1] list v1: 10 accounted, 0 outstanding, 0 open exception(s)
+[supervisor] batch S3 dispatched by supervisor.demo (CP3 passed, v1)
+
+=== S4: no list -> never verified; no sequence numbers -> every envelope is a suspect.
+    (extraction: oracle reader = synthetic ground truth)
+[station] batch S4a opened WITHOUT a list: Admissions list not sent
+[station] capture 1: EXCEPTION NO_MATCH - shown to the assistant
+[station] capture 2: EXCEPTION NO_MATCH - shown to the assistant
+[station] capture 3: EXCEPTION NO_MATCH - shown to the assistant
+[station] capture 4: EXCEPTION NO_MATCH - shown to the assistant
+[station] capture 5: EXCEPTION NO_MATCH - shown to the assistant
+[station] batch S4a: completion declared by assistant.demo
+[reconciliation v1] no list: 0 accounted, 0 outstanding, 5 open exception(s)
+[supervisor] dispatch REFUSED: dispatch refused: 5 exception(s) open; the batch has no recipient list and cannot be verified
+[admissions] batch S4b: 30 recipients, WITHOUT sequence numbers
+[station] capture 1: validated Luis Brennan
+[station] capture 2: validated Ana Mensah
+[station] capture 3: validated Jada Haddad
+[station] capture 4: validated Dana Patel
+[station] capture 5: validated Mei Ferreira
+[station] capture 6: validated Priya Patel
+[station] capture 7: validated Jada Tanaka
+[station] capture 8: validated José Osei
+[station] capture 9: validated Luis Tanaka
+[station] capture 10: validated Quinn Nguyen
+[station] capture 11: validated Wen Rivera
+[station] capture 12: validated Jada Kim
+[station] capture 13: validated Amara Rivera
+[station] capture 14: validated Mei Lindqvist
+[station] capture 15: validated Gus Park
+[station] capture 16: validated Kofi Ahmed
+[station] capture 17: validated Quinn Haddad
+[station] capture 18: validated Uma Wu
+[station] capture 19: validated Ivan Patel
+[station] capture 20: validated Jada Wu
+[station] capture 21: validated Zoe Haddad
+[station] capture 22: validated Hana Ahmed
+[station] capture 23: validated Dana Lindqvist
+[station] capture 24: validated Amara Osei
+[station] capture 25: validated José Tanaka
+[station] PROMPT: band 25 envelopes (captures 1-25)
+[station] bundle 1 banded: 25 envelopes, captures 1-25
+[station] capture 26: validated Tariq Haddad
+[station] capture 27: validated Wen Okafor
+[station] capture 28: validated Vic Ahmed
+[station] capture 29: validated Ana Park
+[station] batch S4b: completion declared by assistant.demo
+[reconciliation v1] list v1: 29 accounted, 1 outstanding, 0 open exception(s)
+[reconciliation v1]   SYN-105-0009 missing; suspects (whole_batch, 29): [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+
+=== S5: override records an incident visible in the log; a reprint does not close it.
+    (extraction: oracle reader = synthetic ground truth)
+[admissions] batch S5: 30 recipients, with sequence numbers
+[station] capture 1: validated Eli Patel (seq 1)
+[station] capture 2: validated Rosa Kim (seq 2)
+[station] capture 3: validated Jada Osei (seq 3)
+[station] capture 4: validated Ben Romero (seq 4)
+[station] capture 5: validated Ximena Tanaka (seq 5)
+[station] capture 6: validated Hana Tanaka (seq 6)
+[station] capture 7: validated Wen Haddad (seq 7)
+[station] capture 8: validated Luis Tanaka (seq 8)
+[station] capture 9: validated Eli Moreau (seq 9)
+[station] capture 10: validated Priya Patel (seq 10)
+[station] capture 11: validated Chen Ibarra (seq 11)
+[station] capture 12: validated Nia Romero (seq 12)
+[station] capture 13: validated Eli Vasquez (seq 13)
+[station] capture 14: validated Chen Brennan (seq 14)
+[station] capture 15: validated Eli Castillo (seq 15)
+[station] capture 16: validated Yusuf Kowalski (seq 16)
+[station] capture 17: validated Rosa Abebe (seq 17)
+[station] capture 18: validated Hana Romero (seq 18)
+[station] capture 19: validated José Lindqvist (seq 20)
+[station] SEQUENCE_GAP: Amara Castillo (seq 19) missing; check capture 18 (unbanded envelopes, envelope 18; window: Hana Romero) and capture 19 (unbanded envelopes, envelope 19; window: José Lindqvist)
+[station] capture 20: validated Dana Moreau (seq 21)
+[station] capture 21: validated Yusuf Tanaka (seq 22)
+[station] capture 22: validated Vic Haddad (seq 23)
+[station] capture 23: validated Gus Patel (seq 24)
+[station] capture 24: validated Nia Novak (seq 25)
+[station] capture 25: validated Rosa Silva (seq 26)
+[station] PROMPT: band 25 envelopes (captures 1-25)
+[station] bundle 1 banded: 25 envelopes, captures 1-25
+[station] capture 26: validated Marco Kowalski (seq 27)
+[station] capture 27: validated Yusuf Novak (seq 28)
+[station] capture 28: validated Kofi Kowalski (seq 29)
+[station] capture 29: validated Hana Ferreira (seq 30)
+[station] batch S5: completion declared by assistant.demo
+[reconciliation v1] list v1: 29 accounted, 1 outstanding, 0 open exception(s)
+[reconciliation v1]   SYN-102-0019 missing; suspects (neighbors, 2): [18, 19]
+[supervisor] dispatch REFUSED: dispatch refused: 1 recipient(s) outstanding; 2 suspect envelope(s) unopened
+[supervisor] batch S5 dispatched with override by supervisor.demo: truck leaving; deadline mailing
+[supervisor] INCIDENT 1: disclosure risk; suspect capture(s) [18, 19] left sealed
+[inquiry] Amara Castillo: not_mailed_dispatched_with_override, incident 1
+[inquiry] Hana Romero: dispatched_with_override, incident 1
+[supervisor] reprint recorded for Amara Castillo; the incident stays open
+
+=== S6: a slip within tolerance closes itself; a re-stacked segment raises ORDER_DISTURBED.
+    (extraction: oracle reader = synthetic ground truth)
+[admissions] batch S6a: 20 recipients, with sequence numbers
+[station] capture 1: validated Wen Moreau (seq 1)
+[station] capture 2: validated José Moreau (seq 2)
+[station] capture 3: validated Gus Vasquez (seq 3)
+[station] capture 4: validated Omar Romero (seq 4)
+[station] capture 5: validated Omar Kowalski (seq 5)
+[station] capture 6: validated Ivan Lindqvist (seq 6)
+[station] capture 7: validated Jada Lindqvist (seq 7)
+[station] capture 8: validated Nia Wu (seq 8)
+[station] capture 9: validated Kofi Rivera (seq 9)
+[station] capture 10: validated Wen Castillo (seq 10)
+[station] capture 11: validated Luis Novak (seq 12)
+[station] SEQUENCE_GAP: Priya Abebe (seq 11) missing; check capture 10 (unbanded envelopes, envelope 10; window: Wen Castillo) and capture 11 (unbanded envelopes, envelope 11; window: Luis Novak)
+[station] capture 12: validated Priya Abebe (seq 11)
+[station] gap closed: Priya Abebe (seq 11) (capture 12)
+[station] capture 13: validated Hana Park (seq 13)
+[station] capture 14: validated Gus Novak (seq 14)
+[station] capture 15: validated Sam Ahmed (seq 15)
+[station] capture 16: validated Rosa Nguyen (seq 16)
+[station] capture 17: validated Uma Tanaka (seq 17)
+[station] capture 18: validated Marco Patel (seq 18)
+[station] capture 19: validated Ben Romero (seq 19)
+[station] capture 20: validated Chen Kim (seq 20)
+[admissions] batch S6b: 30 recipients, with sequence numbers
+[station] capture 1: validated Hana Osei (seq 1)
+[station] capture 2: validated Yusuf Mensah (seq 2)
+[station] capture 3: validated Yusuf Rivera (seq 3)
+[station] capture 4: validated Ben Kim (seq 4)
+[station] capture 5: validated Fatima Brennan (seq 5)
+[station] capture 6: validated Rosa Novak (seq 6)
+[station] capture 7: validated Chen Haddad (seq 7)
+[station] capture 8: validated Eli Abebe (seq 8)
+[station] capture 9: validated Ivan Ferreira (seq 9)
+[station] capture 10: validated Tariq Mensah (seq 10)
+[station] capture 11: validated Priya Vasquez (seq 15)
+[station] SEQUENCE_GAP: Amara Ahmed (seq 11) missing; check capture 10 (unbanded envelopes, envelope 10; window: Tariq Mensah) and capture 11 (unbanded envelopes, envelope 11; window: Priya Vasquez)
+[station] SEQUENCE_GAP: Luis Romero (seq 12) missing; check capture 10 (unbanded envelopes, envelope 10; window: Tariq Mensah) and capture 11 (unbanded envelopes, envelope 11; window: Priya Vasquez)
+[station] SEQUENCE_GAP: Hana Brennan (seq 13) missing; check capture 10 (unbanded envelopes, envelope 10; window: Tariq Mensah) and capture 11 (unbanded envelopes, envelope 11; window: Priya Vasquez)
+[station] SEQUENCE_GAP: Luis Park (seq 14) missing; check capture 10 (unbanded envelopes, envelope 10; window: Tariq Mensah) and capture 11 (unbanded envelopes, envelope 11; window: Priya Vasquez)
+[station] capture 12: validated Amara Ahmed (seq 11)
+[station] gap closed: Amara Ahmed (seq 11) (capture 12)
+[station] ORDER_DISTURBED at capture 12 (displacement 4 (tolerance 3)). Stop and put the unsealed remainder back in print order.
+[station] capture 13: validated Luis Romero (seq 12)
+[station] gap closed: Luis Romero (seq 12) (capture 13)
+[station] capture 14: validated Hana Brennan (seq 13)
+[station] gap closed: Hana Brennan (seq 13) (capture 14)
+[station] capture 15: validated Luis Park (seq 14)
+[station] gap closed: Luis Park (seq 14) (capture 15)
+[station] capture 16: validated Kofi Ortiz (seq 16)
+[station] capture 17: validated Ivan Ortiz (seq 18)
+[station] SEQUENCE_GAP: Priya Nguyen (seq 17) missing (order disturbed: suspects come at reconciliation)
+[station] capture 18: validated Wen Castillo (seq 19)
+[station] capture 19: validated Marco Nguyen (seq 20)
+[station] capture 20: validated Mei Silva (seq 21)
+[station] capture 21: validated Eli Ferreira (seq 22)
+[station] capture 22: validated Vic Ferreira (seq 23)
+[station] capture 23: validated Eli Wu (seq 24)
+[station] capture 24: validated Hana Mensah (seq 25)
+[station] capture 25: validated Chen Ortiz (seq 26)
+[station] PROMPT: band 25 envelopes (captures 1-25)
+[station] bundle 1 banded: 25 envelopes, captures 1-25
+[station] capture 26: validated Amara Ibarra (seq 27)
+[station] capture 27: validated Kofi Rivera (seq 28)
+[station] capture 28: validated Mei Brennan (seq 29)
+[station] capture 29: validated Gus Okafor (seq 30)
+[station] batch S6b: completion declared by assistant.demo
+[reconciliation v1] list v1: 29 accounted, 1 outstanding, 0 open exception(s)
+[reconciliation v1]   SYN-107-0017 missing; suspects (from_last_in_order, 20): [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+[supervisor] batch S6b held by supervisor.demo: open the suspects
+[station] capture 10 -> bundle 1, envelope 10; window should read Tariq Mensah
+[station] capture 11 -> bundle 1, envelope 11; window should read Priya Vasquez
+[station] capture 12 -> bundle 1, envelope 12; window should read Amara Ahmed
+[station] capture 10: opened by assistant.demo; re-insert each letter found inside
+[station] capture 30: validated Tariq Mensah (seq 10)
+[station] recovery of capture 10 done (assistant.demo)
+[station] capture 11: opened by assistant.demo; re-insert each letter found inside
+[station] capture 31: validated Priya Vasquez (seq 15)
+[station] recovery of capture 11 done (assistant.demo)
+[station] capture 12: opened by assistant.demo; re-insert each letter found inside
+[station] capture 32: validated Amara Ahmed (seq 11)
+[station] recovery of capture 12 done (assistant.demo)
+[station] capture 13: opened by assistant.demo; re-insert each letter found inside
+[station] capture 33: validated Luis Romero (seq 12)
+[station] recovery of capture 13 done (assistant.demo)
+[station] capture 14: opened by assistant.demo; re-insert each letter found inside
+[station] capture 34: validated Hana Brennan (seq 13)
+[station] recovery of capture 14 done (assistant.demo)
+[station] capture 15: opened by assistant.demo; re-insert each letter found inside
+[station] capture 35: validated Luis Park (seq 14)
+[station] recovery of capture 15 done (assistant.demo)
+[station] capture 16: opened by assistant.demo; re-insert each letter found inside
+[station] capture 36: validated Kofi Ortiz (seq 16)
+[station] capture 37: validated Priya Nguyen (seq 17)
+[station] gap closed: Priya Nguyen (seq 17) (capture 37)
+[station] recovery of capture 16 done (assistant.demo)
+[reconciliation v2] list v1: 30 accounted, 0 outstanding, 0 open exception(s)
+[supervisor] batch S6b dispatched by supervisor.demo (CP3 passed, v2)
+[summary] suspects 20 of 29 envelopes; opened 7 to recover the letter

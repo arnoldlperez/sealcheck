@@ -1,0 +1,4 @@
+{
+ "elapsed_s": 1.561,
+ "text": "{\n  \"name\": \"Jos\\u0000 Lindqvist\",\n  \"street\": \"802 Cedar Ct\",\n  \"city\": \"Tallahassee\",\n  \"state\": \"FL\",\n  \"zip\": \"32301\",\n  \"legible\": false\n}"
+}

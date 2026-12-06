@@ -112,6 +112,8 @@ def record_readings(which: str) -> int:
 
 def run_evaluation() -> int:
     """Replay the recorded readings through every configuration and write the results."""
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
     result = evaluate(ResponseStore(RESPONSES_DIR), EVALSET_DIR)
     report = to_markdown(result)
     (DOCS_DIR / "assets").mkdir(parents=True, exist_ok=True)

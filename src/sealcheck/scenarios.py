@@ -135,6 +135,17 @@ class Run:
         self.say(*(f"[station] {m}" for m in self.station.recovery_done(batch_id, ASSISTANT)))
         return found
 
+    def resolve_exceptions(self, batch_id: str) -> None:
+        """The assistant reads each excepted letter in hand and corrects its fields (FR-10)."""
+        for capture_no in self.station.open_exceptions(batch_id):
+            e = self.contents[(batch_id, capture_no)][0].entry
+            fields = {"name": e.name, "street": e.street, "zip5": e.zip5}
+            try:
+                messages = self.station.correct(batch_id, capture_no, ASSISTANT, fields)
+            except SealCheckError as err:
+                messages = [f"capture {capture_no}: correction refused ({err})"]
+            self.say(*(f"[station] {m}" for m in messages))
+
     def complete(self, batch_id: str) -> None:
         self.say(*(f"[station] {m}" for m in self.station.declare_complete(batch_id, ASSISTANT)))
 
@@ -211,6 +222,7 @@ def _double_insertion(run: Run, batch_id: str, *, recover: bool) -> dict[str, An
 def s2_double_insertion_recovered(run: Run) -> dict[str, Any]:
     """S2: the gap names the two neighbors, the suspect is opened mid-batch, the batch clears."""
     facts = _double_insertion(run, "S2", recover=True)
+    run.resolve_exceptions("S2")
     run.complete("S2")
     recon = run.reconcile("S2")
     dispatched = run.decide("S2", recon, Decision.DISPATCH)
@@ -275,6 +287,7 @@ def s4_missing_or_sequence_less_list(run: Run) -> dict[str, Any]:
 def s5_override_with_unopened_suspect(run: Run) -> dict[str, Any]:
     """S5: override records an incident visible in the log; a reprint does not close it."""
     facts = _double_insertion(run, "S5", recover=False)
+    run.resolve_exceptions("S5")
     run.complete("S5")
     recon = run.reconcile("S5")
     refused = not run.decide("S5", recon, Decision.DISPATCH)
