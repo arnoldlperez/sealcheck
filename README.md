@@ -78,7 +78,9 @@ uv run mypy src          # type check
 
 ## Demonstration path
 
-Run `uv run sealcheck demo` and read each block. What to look for:
+To see the AI extraction at work, start with `uv run sealcheck demo S2 --reader recorded`. OCR reads each rendered crop, Gemini takes the ones OCR fails, and an unreadable letter becomes an exception that the assistant corrects (report §10).
+
+Then run `uv run sealcheck demo` and read each block. Here each letter is read from its ground truth, so the control logic shows on its own. What to look for:
 
 | Scenario | Look for |
 |---|---|
